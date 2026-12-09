@@ -1,4 +1,4 @@
-const CACHE_NAME = "mizan-pwa-v2";
+const CACHE_NAME = "mizan-pwa-v3";
 const STATIC_ASSETS = ["/", "/index.html", "/app.js", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -35,12 +35,13 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// استقبال إشعارات الخلفية الحقيقية (Web Push على iOS PWA)
+// استقبال إشعارات الخلفية وتكديسها على شاشة القفل
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "ميزان — عملية بنكية جديدة",
-    body: "افتح التطبيق لمشاهدة تحديث حدك اليومي",
-    url: "/?sync=1"
+    title: "ميزان",
+    body: "عملية بنكية جديدة",
+    url: "/?sync=1",
+    tag: `mizan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
   };
 
   try {
@@ -59,14 +60,13 @@ self.addEventListener("push", (event) => {
       badge: "/icon.svg",
       dir: "rtl",
       lang: "ar",
-      tag: payload.tag || "mizan-tx",
+      tag: payload.tag,
       renotify: true,
       data: { url: payload.url || "/?sync=1" }
     })
   );
 });
 
-// عند الضغط على الإشعار يفتح التطبيق ويحدّث الرسائل فوراً
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || "/?sync=1";

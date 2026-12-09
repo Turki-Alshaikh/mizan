@@ -9,6 +9,12 @@ const CORS_HEADERS = {
   "Content-Type": "application/json; charset=utf-8"
 };
 
+const TRANSFER_CUES = [
+  "بين حساباتك", "حوالة بين حساباتك", "تحويل داخلي", "لحسابك", "حسابك الآخر",
+  "من حسابك إلى حسابك", "من حسابك الى حسابك", "شحن محفظة", "تغذية المحفظة",
+  "اضافة رصيد للمحفظة", "إضافة رصيد للمحفظة", "internal transfer", "own account", "between your accounts"
+];
+
 function hashKey(prefix, secret) {
   return prefix + "_" + crypto.createHash("sha256").update(String(secret)).digest("hex");
 }
@@ -17,32 +23,228 @@ function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: CORS_HEADERS });
 }
 
-function quickPreview(rawText, sender = "") {
-  const clean = String(rawText || "")
-    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/الرصيد[\s\S]*$/i, "");
-  const m = clean.match(/([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|ريال|ر\.س|sr)/i)
-    || clean.match(/(?:مبلغ|بمبلغ|amount|sar)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i);
-  const amount = m ? m[1] : "";
-  const isIncome = /(?:واردة|إيداع|ايداع|تم إضافة|استلام|credit|deposited)/i.test(clean);
-  const isTransfer = /(?:بين حساباتك|تحويل داخلي|internal transfer)/i.test(clean);
+function getRiyadhDayKey(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+}
 
-  if (isTransfer) {
-    return {
-      title: amount ? ` تحويل داخلي — ${amount} ر.س` : " تحويل بين حساباتك",
-      body: `${sender || "البنك"} • لم يُحتسب كمصروف أو ربح`
-    };
+function toWesternDigits(str) {
+  return String(str || "")
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/٫/g, ".")
+    .replace(/٬/g, ",");
+}
+
+// تنسيق الأرقام: 4 أو 115 للأعداد الصحيحة، و 72.79 أو 20.43 للكسور
+function formatRiyal(num) {
+  const n = Math.round((Number(num) || 0) * 100) / 100;
+  if (Number.isInteger(n)) return n.toLocaleString("en-US");
+  return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function quickAnalyzeSMS(rawText, sender = "", recentQueue = []) {
+  const clean = toWesternDigits(String(rawText || "")).trim();
+  const lower = clean.toLowerCase();
+
+  // إزالة نص الرصيد حتى لا يلتبس مع مبلغ العملية
+  const balMatch = clean.match(/(?:الرصيد(?:\s*المتاح|\s*الحالي)?|balance|avail\.?\s*bal)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*[0-9,]+(?:\.[0-9]{1,2})?/i);
+  const bodyNoBal = balMatch ? clean.replace(balMatch[0], " ") : clean;
+
+  // استخراج المبلغ
+  let amount = 0;
+  const amountPatterns = [
+    /(?:مبلغ|بمبلغ|قيمة|amount|sar|sr)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
+    /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|ريال|ر\.س|sr)/i,
+    /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|purchase|debit|credit)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
+  ];
+  for (const rgx of amountPatterns) {
+    const m = bodyNoBal.match(rgx);
+    if (m && m[1]) {
+      amount = parseFloat(m[1].replace(/,/g, ""));
+      if (amount > 0) break;
+    }
   }
-  if (isIncome) {
-    return {
-      title: amount ? ` إيداع جديد +${amount} ر.س` : " عملية إيداع جديدة",
-      body: `${sender || "البنك"} • افتح ميزان لمشاهدة تحديث حدك اليومي`
-    };
+
+  // استخراج اسم المحل / الجهة
+  let merchant = "";
+  const merchPatterns = [
+    /(?:لدى|لـ|متجر|التاجر|merchant|at|pos)\s*[:\-]?\s*([^\n،,;|]{2,36})/i,
+    /(?:من|from)\s*[:\-]?\s*([^\n،,;|]{2,36})/i,
+    /(?:إلى|الى|to)\s*[:\-]?\s*([^\n،,;|]{2,36})/i
+  ];
+  for (const rgx of merchPatterns) {
+    const m = bodyNoBal.match(rgx);
+    if (m && m[1]) {
+      const candidate = m[1]
+        .replace(/\b(?:في|بتاريخ|الساعة|بطاقة|حساب|مبلغ|عبر|on|at|date|using|card|sar|ريال)\b.*$/i, "")
+        .replace(/[\*\d]{4,}/g, "")
+        .trim();
+      if (candidate.length >= 2) {
+        merchant = candidate;
+        break;
+      }
+    }
   }
-  return {
-    title: amount ? ` عملية صرف -${amount} ر.س` : " عملية بنكية جديدة",
-    body: `${sender || "البنك"} • تم تسجيلها تلقائياً في ميزان`
-  };
+  if (!merchant) merchant = sender.trim() || "عملية بنكية";
+
+  // تحديد النوع (مصروف / دخل / تحويل داخلي)
+  const isIncomeCue = /(?:حوالة واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
+  const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة صادرة|نقاط البيع|مدى|apple pay|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
+
+  let type = "expense";
+  if (isIncomeCue && !isExpenseCue) type = "income";
+  if (isExpenseCue && !isIncomeCue) type = "expense";
+
+  // كشف التحويل الداخلي من النص أو بتطابق مبلغين متعاكسين خلال 30 دقيقة
+  const isExplicitTransfer = TRANSFER_CUES.some((cue) => lower.includes(cue));
+  const nowMs = Date.now();
+  const hasOppositeTwin = amount > 0 && recentQueue.some((q) => {
+    const qTime = new Date(q.receivedAt || q.timestamp || 0).getTime();
+    return Math.abs(nowMs - qTime) <= 30 * 60 * 1000 &&
+      q.parsedAmount &&
+      Math.abs(q.parsedAmount - amount) < 0.01 &&
+      q.parsedType &&
+      q.parsedType !== "transfer" &&
+      q.parsedType !== type;
+  });
+
+  if (isExplicitTransfer || hasOppositeTwin) type = "transfer";
+
+  return { amount, merchant, type };
+}
+
+function buildNotifications(parsed, budget) {
+  const alerts = [];
+  const amtText = formatRiyal(parsed.amount);
+  const nowTag = Date.now();
+
+  if (parsed.type === "transfer") {
+    alerts.push({
+      title: "حوّلت لحسابك وما طلع شي؟",
+      body: "طبيعي، التحويل لنفسك ما ينحسب مصروف، جرّب بأي شراء وبتنضاف لحالها ",
+      tag: `mizan-tr-${nowTag}`
+    });
+    return { alerts, updatedBudget: budget };
+  }
+
+  // تجهيز وتحديث ملخص الميزانية اليومي بتوقيت السعودية
+  const todayKey = getRiyadhDayKey();
+  let b = budget && typeof budget === "object" ? { ...budget } : null;
+
+  if (b) {
+    if (b.dayKey !== todayKey) {
+      const nextDays = Math.max(1, (Number(b.daysLeft) || 1) - 1);
+      const nextDaily = Math.max(0, (Number(b.spendablePool) || 0) / nextDays);
+      b = {
+        ...b,
+        dayKey: todayKey,
+        daysLeft: nextDays,
+        spentToday: 0,
+        dailyLimit: nextDaily,
+        remainingToday: nextDaily,
+        lowAlertSent: false,
+        exceededAlertSent: false
+      };
+    }
+
+    if (parsed.type === "expense") {
+      b.spentToday = +((Number(b.spentToday) || 0) + parsed.amount).toFixed(2);
+      b.spendablePool = +((Number(b.spendablePool) || 0) - parsed.amount).toFixed(2);
+      b.remainingToday = +((Number(b.dailyLimit) || 0) - b.spentToday).toFixed(2);
+
+      // إشعار العملية الأساسي: "30 ريال · ALDREES" / "باقي لك اليوم 20.43 ريال"
+      const bodyLine = b.remainingToday >= 0
+        ? `باقي لك اليوم ${formatRiyal(b.remainingToday)} ريال`
+        : `تجاوزت حدّ اليوم بـ ${formatRiyal(Math.abs(b.remainingToday))} ريال`;
+
+      alerts.push({
+        title: `${amtText} ريال · ${parsed.merchant}`,
+        body: bodyLine,
+        tag: `mizan-exp-${nowTag}`
+      });
+
+      // إشعار ذكي ثانٍ عند الاقتراب من الحد اليومي (أقل من 25% أو أقل من 25 ريال)
+      const nearThreshold = Math.max(25, (Number(b.dailyLimit) || 0) * 0.25);
+      if (b.remainingToday > 0 && b.remainingToday <= nearThreshold && !b.lowAlertSent) {
+        alerts.push({
+          title: "اقتربت من حدّ اليوم",
+          body: `متبقّي لك ${formatRiyal(b.remainingToday)} ريال لليوم`,
+          tag: `mizan-low-${todayKey}`
+        });
+        b.lowAlertSent = true;
+      } else if (b.remainingToday <= 0 && !b.exceededAlertSent) {
+        alerts.push({
+          title: "وصلت لحدّ اليوم",
+          body: b.remainingToday === 0
+            ? "انتهى حدّك اليومي بالكامل"
+            : `تجاوزت حدّ اليوم بـ ${formatRiyal(Math.abs(b.remainingToday))} ريال`,
+          tag: `mizan-over-${todayKey}`
+        });
+        b.exceededAlertSent = true;
+      }
+    } else if (parsed.type === "income") {
+      const days = Math.max(1, Number(b.daysLeft) || 1);
+      b.spendablePool = +((Number(b.spendablePool) || 0) + parsed.amount).toFixed(2);
+      b.dailyLimit = +((Math.max(0, b.spendablePool) + (Number(b.spentToday) || 0)) / days).toFixed(2);
+      b.remainingToday = +(b.dailyLimit - (Number(b.spentToday) || 0)).toFixed(2);
+      if (b.remainingToday > Math.max(25, b.dailyLimit * 0.25)) {
+        b.lowAlertSent = false;
+        b.exceededAlertSent = false;
+      }
+
+      alerts.push({
+        title: `+${amtText} ريال · ${parsed.merchant}`,
+        body: `ارتفع حدّك! باقي لك اليوم ${formatRiyal(b.remainingToday)} ريال`,
+        tag: `mizan-inc-${nowTag}`
+      });
+    }
+  } else {
+    // في حال لم يزامن التطبيق الميزانية بعد
+    alerts.push({
+      title: parsed.type === "income"
+        ? `+${amtText} ريال · ${parsed.merchant}`
+        : `${amtText} ريال · ${parsed.merchant}`,
+      body: "تمت الإضافة تلقائياً في ميزان",
+      tag: `mizan-tx-${nowTag}`
+    });
+  }
+
+  return { alerts, updatedBudget: b };
+}
+
+async function sendWebPushAlerts(store, pushKey, alerts) {
+  const pub = process.env.VAPID_PUBLIC_KEY;
+  const priv = process.env.VAPID_PRIVATE_KEY;
+  if (!pub || !priv || !alerts.length) return false;
+
+  const sub = await store.get(pushKey, { type: "json" });
+  if (!sub || !sub.endpoint) return false;
+
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@mizan.app", pub, priv);
+  let sentAny = false;
+
+  for (const alert of alerts) {
+    try {
+      await webpush.sendNotification(sub, JSON.stringify({
+        title: alert.title,
+        body: alert.body,
+        tag: alert.tag,
+        url: "/?sync=1"
+      }));
+      sentAny = true;
+    } catch (err) {
+      if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+        await store.delete(pushKey);
+        break;
+      }
+    }
+  }
+  return sentAny;
 }
 
 export default async (req) => {
@@ -52,12 +254,8 @@ export default async (req) => {
 
   const url = new URL(req.url);
 
-  // إرجاع المفتاح العام لـ Web Push (إن تم إعداده في Netlify)
   if (req.method === "GET" && url.searchParams.get("vapid") === "1") {
-    return jsonResponse({
-      ok: true,
-      vapidPublicKey: process.env.VAPID_PUBLIC_KEY || ""
-    });
+    return jsonResponse({ ok: true, vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "" });
   }
 
   const secretKey = req.headers.get("x-mizan-key") || url.searchParams.get("key") || "";
@@ -68,36 +266,63 @@ export default async (req) => {
   const store = getStore("mizan-ephemeral-inbox");
   const inboxKey = hashKey("inbox", secretKey);
   const pushKey = hashKey("push", secretKey);
+  const budgetKey = hashKey("budget", secretKey);
 
   try {
     if (req.method === "POST") {
       const contentType = (req.headers.get("content-type") || "").toLowerCase();
       const rawBody = await req.text();
-      let parsed = null;
+      let parsedBody = null;
 
       if (contentType.includes("application/json")) {
-        try { parsed = JSON.parse(rawBody || "{}"); } catch { parsed = null; }
+        try { parsedBody = JSON.parse(rawBody || "{}"); } catch { parsedBody = null; }
       }
 
-      // تسجيل أو إلغاء اشتراك إشعارات الخلفية Web Push
-      if (parsed && parsed.action === "subscribe" && parsed.subscription) {
-        await store.setJSON(pushKey, parsed.subscription);
+      // 1) تفعيل إشعارات الخلفية Web Push
+      if (parsedBody && parsedBody.action === "subscribe" && parsedBody.subscription) {
+        await store.setJSON(pushKey, parsedBody.subscription);
         return jsonResponse({ ok: true, subscribed: true });
       }
-      if (parsed && parsed.action === "unsubscribe") {
-        await store.delete(pushKey);
-        return jsonResponse({ ok: true, subscribed: false });
+
+      // 2) مزامنة ملخص الميزانية الرقمي فقط (لتحديث "باقي لك اليوم" بدقة بالخلفية)
+      if (parsedBody && parsedBody.action === "sync-budget" && parsedBody.budget) {
+        const prev = await store.get(budgetKey, { type: "json" });
+        const incoming = parsedBody.budget;
+        const sameDay = prev && prev.dayKey === incoming.dayKey;
+        await store.setJSON(budgetKey, {
+          dayKey: incoming.dayKey || getRiyadhDayKey(),
+          dailyLimit: Number(incoming.dailyLimit) || 0,
+          spentToday: Number(incoming.spentToday) || 0,
+          remainingToday: Number(incoming.remainingToday) || 0,
+          spendablePool: Number(incoming.spendablePool) || 0,
+          daysLeft: Math.max(1, Number(incoming.daysLeft) || 1),
+          lowAlertSent: sameDay ? Boolean(prev.lowAlertSent) : false,
+          exceededAlertSent: sameDay ? Boolean(prev.exceededAlertSent) : false
+        });
+        return jsonResponse({ ok: true, synced: true });
       }
 
-      // استقبال رسالة SMS جديدة من شورت كت الآيفون
+      // 3) إرسال إشعار تجريبي حقيقي لشاشة القفل
+      if (parsedBody && parsedBody.action === "test-push") {
+        const b = await store.get(budgetKey, { type: "json" });
+        const rem = b ? formatRiyal(b.remainingToday) : "115";
+        const sent = await sendWebPushAlerts(store, pushKey, [{
+          title: "4 ريال · تجربة ميزان",
+          body: `باقي لك اليوم ${rem} ريال`,
+          tag: `mizan-test-${Date.now()}`
+        }]);
+        return jsonResponse({ ok: true, pushSent: sent });
+      }
+
+      // 4) استقبال إشعار / رسالة SMS جديدة من اختصار الآيفون
       let text = "";
       let sender = "";
       let timestamp = new Date().toISOString();
 
-      if (parsed) {
-        text = String(parsed.text || parsed.message || parsed.body || "").trim();
-        sender = String(parsed.sender || parsed.bank || "").trim();
-        if (parsed.timestamp) timestamp = String(parsed.timestamp);
+      if (parsedBody) {
+        text = String(parsedBody.text || parsedBody.message || parsedBody.body || "").trim();
+        sender = String(parsedBody.sender || parsedBody.bank || "").trim();
+        if (parsedBody.timestamp) timestamp = String(parsedBody.timestamp);
       } else if (contentType.includes("application/x-www-form-urlencoded")) {
         const params = new URLSearchParams(rawBody);
         text = String(params.get("text") || params.get("message") || "").trim();
@@ -115,45 +340,43 @@ export default async (req) => {
       const existing = await store.get(inboxKey, { type: "json" });
       if (Array.isArray(existing)) queue = existing;
 
+      // تحليل سريع للرسالة لتجاهل الرسائل غير البنكية (مثل رموز OTP أو رسائل الأصدقاء)
+      const analyzed = quickAnalyzeSMS(text, sender, queue);
+      if (analyzed.amount <= 0) {
+        return jsonResponse({ ok: true, ignored: true, reason: "Not a financial SMS" });
+      }
+
+      const currentBudget = await store.get(budgetKey, { type: "json" });
+      const { alerts, updatedBudget } = buildNotifications(analyzed, currentBudget);
+
+      if (updatedBudget) {
+        await store.setJSON(budgetKey, updatedBudget);
+      }
+
+      const pushSent = await sendWebPushAlerts(store, pushKey, alerts);
+
       queue.push({
         id: crypto.randomUUID(),
         text: text.slice(0, 1500),
         sender: sender.slice(0, 100),
         timestamp,
-        receivedAt: new Date().toISOString()
+        receivedAt: new Date().toISOString(),
+        parsedAmount: analyzed.amount,
+        parsedType: analyzed.type,
+        pushSent
       });
       if (queue.length > 200) queue = queue.slice(-200);
       await store.setJSON(inboxKey, queue);
 
-      // إرسال إشعار فوري للآيفون بالخلفية إذا تم تفعيل VAPID واشتراك الإشعارات
-      let pushSent = false;
-      const pub = process.env.VAPID_PUBLIC_KEY;
-      const priv = process.env.VAPID_PRIVATE_KEY;
-      if (pub && priv) {
-        try {
-          const sub = await store.get(pushKey, { type: "json" });
-          if (sub && sub.endpoint) {
-            webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@mizan.app", pub, priv);
-            const preview = quickPreview(text, sender);
-            await webpush.sendNotification(sub, JSON.stringify({
-              title: preview.title,
-              body: preview.body,
-              url: "/?sync=1",
-              tag: "mizan-tx-" + Date.now()
-            }));
-            pushSent = true;
-          }
-        } catch (pushErr) {
-          if (pushErr && (pushErr.statusCode === 404 || pushErr.statusCode === 410)) {
-            await store.delete(pushKey);
-          }
-        }
-      }
-
-      return jsonResponse({ ok: true, queued: queue.length, pushSent });
+      return jsonResponse({
+        ok: true,
+        queued: queue.length,
+        pushSent,
+        notifications: alerts
+      });
     }
 
-    // سحب الرسائل وحذفها فوراً من السيرفر للخصوصية المطلقة
+    // سحب الرسائل وحذفها فوراً من السيرفر
     if (req.method === "GET") {
       const existing = await store.get(inboxKey, { type: "json" });
       const items = Array.isArray(existing) ? existing : [];

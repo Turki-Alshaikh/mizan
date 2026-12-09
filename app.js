@@ -100,8 +100,51 @@
     }
   }
 
+function formatRiyal(num) {
+    const n = Math.round((Number(num) || 0) * 100) / 100;
+    if (Number.isInteger(n)) return n.toLocaleString("en-US");
+    return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getRiyadhDayKey() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Riyadh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+  }
+
+  let budgetSyncTimer = null;
+  function syncBudgetSnapshotToServer() {
+    if (!state.onboarded || !state.secretKey) return;
+    clearTimeout(budgetSyncTimer);
+    budgetSyncTimer = setTimeout(() => {
+      const f = computeFinancials();
+      fetch("/.netlify/functions/sms-inbox", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-mizan-key": state.secretKey
+        },
+        body: JSON.stringify({
+          action: "sync-budget",
+          budget: {
+            dayKey: getRiyadhDayKey(),
+            dailyLimit: f.dailyLimit,
+            spentToday: f.spentToday,
+            remainingToday: f.remainingToday,
+            spendablePool: f.spendablePool,
+            daysLeft: f.daysLeft
+          }
+        })
+      }).catch(() => {});
+    }, 600);
+  }
+
   function saveState() {
     localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
+    syncBudgetSnapshotToServer();
   }
 
   function $(id) { return document.getElementById(id); }
@@ -281,24 +324,42 @@
 
   function notifyTransaction(tx) {
     const f = computeFinancials();
-    const cat = getCategoryInfo(tx.type, tx.category);
+    const amt = formatRiyal(tx.amount);
+
     if (tx.type === "transfer") {
       sendLocalNotification(
-        ` تحويل داخلي — ${fmt(tx.amount)} ر.س`,
-        `${tx.bank} • تحويل بين حساباتك (لم يُحتسب كمصروف أو ربح)`,
-        "mizan-" + tx.id
+        "حوّلت لحسابك وما طلع شي؟",
+        "طبيعي، التحويل لنفسك ما ينحسب مصروف، جرّب بأي شراء وبتنضاف لحالها ",
+        `mizan-tr-${tx.id}`
       );
-    } else if (tx.type === "income") {
+      return;
+    }
+
+    if (tx.type === "income") {
       sendLocalNotification(
-        `${cat.icon} إيداع +${fmt(tx.amount)} ر.س — ${tx.merchant}`,
-        `${tx.bank} • حدك اليومي الجديد: ${fmt(f.dailyLimit)} ر.س`,
-        "mizan-" + tx.id
+        `+${amt} ريال · ${tx.merchant}`,
+        `ارتفع حدّك! باقي لك اليوم ${formatRiyal(f.remainingToday)} ريال`,
+        `mizan-inc-${tx.id}`
       );
-    } else {
+      return;
+    }
+
+    const remLine = f.remainingToday >= 0
+      ? `باقي لك اليوم ${formatRiyal(f.remainingToday)} ريال`
+      : `تجاوزت حدّ اليوم بـ ${formatRiyal(Math.abs(f.remainingToday))} ريال`;
+
+    sendLocalNotification(
+      `${amt} ريال · ${tx.merchant}`,
+      remLine,
+      `mizan-exp-${tx.id}`
+    );
+
+    const nearThreshold = Math.max(25, f.dailyLimit * 0.25);
+    if (f.remainingToday > 0 && f.remainingToday <= nearThreshold) {
       sendLocalNotification(
-        `${cat.icon} صرف -${fmt(tx.amount)} ر.س — ${tx.merchant}`,
-        `${tx.bank} • المتبقي لك اليوم: ${fmt(f.remainingToday)} ر.س`,
-        "mizan-" + tx.id
+        "اقتربت من حدّ اليوم",
+        `متبقّي لك ${formatRiyal(f.remainingToday)} ريال لليوم`,
+        `mizan-low-${getRiyadhDayKey()}`
       );
     }
   }
@@ -801,7 +862,7 @@
         sorted.forEach((item) => {
           const added = ingestParsedSMS(item.text, item.sender || "", item.timestamp || item.receivedAt, {
             affectBalance: true,
-            notify: true
+            notify: !item.pushSent
           });
           if (added) addedCount++;
         });
@@ -1578,10 +1639,26 @@
     $("btn-test-notif").onclick = async () => {
       if (!state.notificationsEnabled || Notification.permission !== "granted") {
         await enableNotifications();
-      } else {
-        sendLocalNotification(" تجربة إشعار ميزان", "الإشعارات تعمل بنجاح! سيصلك تنبيه فوري لكل عملية بنكية.");
-        showToast("تم إرسال الإشعار التجريبي");
+        return;
       }
+      try {
+        const res = await fetch("/.netlify/functions/sms-inbox", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-mizan-key": state.secretKey
+          },
+          body: JSON.stringify({ action: "test-push" })
+        });
+        const data = await res.json();
+        if (data.pushSent) {
+          showToast(" تم إرسال إشعار الخلفية لشاشة القفل");
+          return;
+        }
+      } catch {}
+      const f = computeFinancials();
+      sendLocalNotification("4 ريال · GRAN", `باقي لك اليوم ${formatRiyal(f.remainingToday)} ريال`, `mizan-test-${Date.now()}`);
+      showToast("تم إرسال الإشعار التجريبي");
     };
 
     // النسخ وإغلاق النوافذ
