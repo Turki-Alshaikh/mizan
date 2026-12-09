@@ -59,6 +59,7 @@
       salaryAmount: 0,
       salaryDay: 27,
       secretKey: generateSecretKey(),
+      shortcutStage: "idle", // idle | added | paired
       pinHash: null,
       notificationsEnabled: false,
       unallocatedBalance: 0, // إجمالي المبلغ قبل تقسيمه على البنوك المكتشفة من SMS
@@ -1303,6 +1304,7 @@ function formatRiyal(num) {
     $("notif-status-text").textContent = notifGranted ? "مفعّل — سيصلك إشعار لكل عملية" : "غير مفعّل";
     $("btn-enable-notif").textContent = notifGranted ? "إعادة ربط" : "تفعيل";
 
+    updateShortcutButtonsUI();
     const origin = window.location.origin;
     $("set-webhook-url").textContent = `${origin}/.netlify/functions/sms-inbox`;
     $("set-secret-key").textContent = state.secretKey;
@@ -1337,7 +1339,7 @@ function formatRiyal(num) {
   }
 
   // ---------------- شاشة الإعداد الأولي ----------------
-  function renderOnboarding() {
+function renderOnboarding() {
     for (let i = 1; i <= 4; i++) {
       $(`ob-step-${i}`).classList.toggle("hidden", i !== obStep);
       $(`ob-bar-${i}`).classList.toggle("active", i <= obStep);
@@ -1345,37 +1347,104 @@ function formatRiyal(num) {
     $("ob-back-btn").classList.toggle("hidden", obStep === 1);
     $("ob-next-btn").textContent = obStep === 4 ? "ابدأ استخدام ميزان " : "التالي";
 
-    $("choose-freelance").classList.toggle("selected", state.mode === "freelance");
-    $("choose-salary").classList.toggle("selected", state.mode === "salary");
+    if (obStep === 1) {
+      const standalone = isStandalonePWA();
+      $("ob-pwa-status").textContent = standalone
+        ? " رائع! التطبيق مثبت ويعمل بوضع iOS المستقل"
+        : " أضف الموقع للشاشة الرئيسية من Safari أولاً ثم افتح أيقونته";
+    }
 
     if (obStep === 2) {
-      const isSal = state.mode === "salary";
-      $("ob-salary-fields").classList.toggle("hidden", !isSal);
-      $("ob2-title").textContent = isSal ? "إعداد الراتب والمبلغ المتوفر الآن" : "كم المبلغ اللي معك الآن؟";
-    }
-    if (obStep === 3) {
       const origin = window.location.origin;
       $("ob-webhook-url").textContent = `${origin}/.netlify/functions/sms-inbox`;
       $("ob-secret-key").textContent = state.secretKey;
+      updateShortcutButtonsUI();
     }
+
+    if (obStep === 3) {
+      $("choose-freelance").classList.toggle("selected", state.mode === "freelance");
+      $("choose-salary").classList.toggle("selected", state.mode === "salary");
+    }
+
     if (obStep === 4) {
-      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-      $("ob-pwa-status").textContent = isStandalone ? " رائع! التطبيق مثبت ويعمل بوضع iOS المستقل" : " نصيحة: أضفه للشاشة الرئيسية من Safari الآن";
+      const isSal = state.mode === "salary";
+      $("ob-salary-fields").classList.toggle("hidden", !isSal);
+      $("ob4-title").textContent = isSal ? "إعداد الراتب والمبلغ المتوفر الآن" : "كم المبلغ اللي معك الآن؟";
     }
   }
 
-  function handleShortcutInstallClick() {
-    if (CONFIG.SHORTCUT_ICLOUD_URL) {
-      window.open(CONFIG.SHORTCUT_ICLOUD_URL, "_blank");
-    } else {
-      showToast("أضف رابط iCloud للاختصار داخل CONFIG.SHORTCUT_ICLOUD_URL أولاً");
+function isStandalonePWA() {
+    return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+  }
+
+  function updateShortcutButtonsUI() {
+    const stage = state.shortcutStage || "idle";
+    const buttons = [$("ob-smart-shortcut-btn"), $("set-smart-shortcut-btn")].filter(Boolean);
+
+    buttons.forEach((btn) => {
+      if (stage === "idle") {
+        btn.textContent = " إضافة وربط اختصار ميزان للآيفون";
+        btn.style.background = "";
+      } else if (stage === "added") {
+        btn.textContent = " اضغط هنا لربط مفتاحك تلقائياً الآن";
+        btn.style.background = "linear-gradient(135deg, #0284C7, #059669)";
+      } else {
+        btn.textContent = " تم إضافة وربط الاختصار بنجاح (اضغط لإعادة الربط)";
+        btn.style.background = "";
+      }
+    });
+
+    const hint = $("ob-shortcut-hint");
+    if (hint) {
+      if (stage === "idle") {
+        hint.textContent = "اضغط الزر لإضافة الاختصار، ثم ارجع هنا واضغط نفس الزر لربط مفتاحك تلقائياً بدون أي كتابة.";
+      } else if (stage === "added") {
+        hint.textContent = "تم فتح صفحة إضافة الاختصار — بعد ضغط Add Shortcut اضغط الزر بالأعلى لتفعيل مفتاحك تلقائياً.";
+      } else {
+        hint.textContent = "اختصار ميزان مربوط وجاهز لالتقاط رسائل البنوك تلقائياً.";
+      }
     }
+
+    const resetOb = $("ob-reset-shortcut-stage");
+    if (resetOb) resetOb.classList.toggle("hidden", stage === "idle");
   }
 
   function handleShortcutPairAuto() {
+    state.shortcutStage = "paired";
+    saveState();
+    updateShortcutButtonsUI();
     const payload = `MIZAN_KEY:${state.secretKey}`;
     const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(CONFIG.SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(payload)}`;
     window.location.href = shortcutUrl;
+  }
+
+  function handleSmartShortcutAction() {
+    const stage = state.shortcutStage || "idle";
+
+    // الضغطة الأولى: فتح رابط إضافة الاختصار من iCloud وتجهيز الزر للربط التلقائي
+    if (stage === "idle") {
+      if (!CONFIG.SHORTCUT_ICLOUD_URL) {
+        showToast("أضف رابط iCloud للاختصار داخل CONFIG.SHORTCUT_ICLOUD_URL أولاً");
+        return;
+      }
+      state.shortcutStage = "added";
+      saveState();
+      updateShortcutButtonsUI();
+      window.open(CONFIG.SHORTCUT_ICLOUD_URL, "_blank");
+      return;
+    }
+
+    // الضغطة الثانية (أو إعادة الربط): تمرير المفتاح السري تلقائياً للاختصار
+    handleShortcutPairAuto();
+  }
+
+  function resetShortcutToInstall() {
+    state.shortcutStage = "idle";
+    saveState();
+    updateShortcutButtonsUI();
+    if (CONFIG.SHORTCUT_ICLOUD_URL) {
+      window.open(CONFIG.SHORTCUT_ICLOUD_URL, "_blank");
+    }
   }
 
   // ---------------- النوافذ المنبثقة ----------------
@@ -1514,26 +1583,24 @@ function formatRiyal(num) {
     // الإعداد الأولي
     $("choose-freelance").onclick = () => { state.mode = "freelance"; renderOnboarding(); };
     $("choose-salary").onclick = () => { state.mode = "salary"; renderOnboarding(); };
-    $("ob-install-shortcut").onclick = handleShortcutInstallClick;
-    $("set-install-shortcut").onclick = handleShortcutInstallClick;
-    $("ob-pair-shortcut").onclick = handleShortcutPairAuto;
-    $("set-pair-shortcut").onclick = handleShortcutPairAuto;
+    $("ob-smart-shortcut-btn").onclick = handleSmartShortcutAction;
+    $("set-smart-shortcut-btn").onclick = handleSmartShortcutAction;
+    $("ob-reset-shortcut-stage").onclick = resetShortcutToInstall;
+    $("set-reset-shortcut-stage").onclick = resetShortcutToInstall;
     $("ob-open-import-btn").onclick = openImportSmsModal;
 
     $("ob-back-btn").onclick = () => { if (obStep > 1) { obStep--; renderOnboarding(); } };
     $("ob-next-btn").onclick = () => {
-      if (obStep === 2) {
+      if (obStep < 4) {
+        obStep++;
+        renderOnboarding();
+      } else {
         const enteredTotal = parseFloat(toWesternDigits($("ob-total-balance").value)) || 0;
         if (state.mode === "salary") {
           state.salaryAmount = parseFloat(toWesternDigits($("ob-salary-amount").value)) || 0;
           state.salaryDay = Math.min(30, Math.max(1, parseInt($("ob-salary-day").value, 10) || 27));
         }
         state.unallocatedBalance = enteredTotal > 0 ? enteredTotal : (state.mode === "salary" ? state.salaryAmount : 0);
-      }
-      if (obStep < 4) {
-        obStep++;
-        renderOnboarding();
-      } else {
         state.onboarded = true;
         saveState();
         renderAll();
@@ -1842,6 +1909,11 @@ function formatRiyal(num) {
           if (ev.data && ev.data.type === "MIZAN_SYNC_NOW") syncFromNetlifyInbox(true);
         });
       } catch {}
+    }
+
+    // إذا أضاف العميل الموقع للشاشة الرئيسية وفتحه من أيقونته، ينتقل تلقائياً للخطوة 2 (الاختصار)
+    if (!state.onboarded && isStandalonePWA() && obStep === 1) {
+      obStep = 2;
     }
 
     if (state.onboarded && state.pinHash) showLockScreen("unlock");
