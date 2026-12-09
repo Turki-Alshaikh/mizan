@@ -2522,11 +2522,11 @@ const flatAccs = getAllFlatAccounts();
         showToast("كلمة المرور غير صحيحة أو الملف تالف");
       }
     };
-
-    $("btn-reset-all").onclick = () => {
+$("btn-reset-all").onclick = () => {
       if (!confirm("سيتم مسح جميع البيانات من هذا الجهاز نهائياً. هل أنت متأكد؟")) return;
       localStorage.removeItem(CONFIG.STORAGE_KEY);
       localStorage.removeItem("mizan_state_v2");
+      idbSaveState("");
       state = defaultState();
       obStep = 1;
       obTempExtraIncomes = [];
@@ -2541,7 +2541,10 @@ const flatAccs = getAllFlatAccounts();
       }
     });
   }
-// طلب تخزين دائم من النظام + استرجاع تلقائي من IndexedDB لو فرغ localStorage
+
+  // ---------------- الإقلاع ----------------
+  async function init() {
+    // طلب تخزين دائم من النظام + استرجاع تلقائي من IndexedDB لو فرغ localStorage
     try { navigator.storage?.persist?.(); } catch {}
     if (!localStorage.getItem(CONFIG.STORAGE_KEY)) {
       const idbRaw = await idbLoadState();
@@ -2550,8 +2553,7 @@ const flatAccs = getAllFlatAccounts();
         state = loadState();
       }
     }
-  // ---------------- الإقلاع ----------------
-  async function init() {
+
     buildAppleTouchIcon();
     applyTheme();
     bindEvents();
