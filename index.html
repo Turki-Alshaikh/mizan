@@ -18,12 +18,12 @@
     :root {
       --bg: #F3F7F4;
       --bg-mesh: radial-gradient(circle at 12% 0%, rgba(16,185,129,0.14), transparent 42%), radial-gradient(circle at 90% 18%, rgba(5,150,105,0.10), transparent 36%);
-      --surface: rgba(255, 255, 255, 0.86);
+      --surface: rgba(255, 255, 255, 0.88);
       --surface-solid: #FFFFFF;
       --surface-2: #EAF2ED;
-      --glass: rgba(255, 255, 255, 0.72);
+      --glass: rgba(255, 255, 255, 0.76);
       --border: rgba(15, 35, 24, 0.08);
-      --border-strong: rgba(5, 150, 105, 0.26);
+      --border-strong: rgba(5, 150, 105, 0.28);
       --text: #0B1912;
       --text-2: #52685B;
       --text-3: #7E9487;
@@ -39,7 +39,7 @@
       --info-soft: rgba(2, 132, 199, 0.12);
       --shadow-sm: 0 2px 10px rgba(6, 30, 18, 0.04);
       --shadow-md: 0 12px 32px rgba(6, 30, 18, 0.08);
-      --shadow-brand: 0 14px 30px rgba(5, 150, 105, 0.28);
+      --shadow-brand: 0 14px 30px rgba(5, 150, 105, 0.26);
       --r-xl: 28px;
       --r-lg: 22px;
       --safe-top: env(safe-area-inset-top, 14px);
@@ -49,10 +49,10 @@
     [data-theme="dark"] {
       --bg: #050B08;
       --bg-mesh: radial-gradient(circle at 15% 0%, rgba(16,185,129,0.20), transparent 44%), radial-gradient(circle at 88% 20%, rgba(5,150,105,0.12), transparent 36%);
-      --surface: rgba(16, 28, 22, 0.84);
+      --surface: rgba(16, 28, 22, 0.86);
       --surface-solid: #101C16;
       --surface-2: #17271F;
-      --glass: rgba(14, 24, 19, 0.78);
+      --glass: rgba(14, 24, 19, 0.80);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(52, 211, 153, 0.30);
       --text: #F0F7F3;
@@ -88,6 +88,7 @@
 
     .num { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
     .hidden { display: none !important; }
+    .ico-inline { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; flex-shrink: 0; }
 
     button {
       font-family: inherit; border: none; background: none; color: inherit;
@@ -101,17 +102,18 @@
       box-shadow: var(--shadow-brand); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-secondary {
-      width: 100%; padding: 14px 18px; border-radius: 16px;
+      width: 100%; padding: 13px 16px; border-radius: 16px;
       background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 14px;
       border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-ghost {
-      padding: 8px 13px; border-radius: 13px; color: var(--brand); font-weight: 600; font-size: 12px;
-      background: var(--brand-soft);
+      padding: 8px 12px; border-radius: 13px; color: var(--brand); font-weight: 600; font-size: 12px;
+      background: var(--brand-soft); display: inline-flex; align-items: center; gap: 5px;
     }
     .btn-danger {
       width: 100%; padding: 14px 18px; border-radius: 16px;
       background: var(--danger-soft); color: var(--danger); font-weight: 700; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
 
     .field { margin-bottom: 14px; }
@@ -137,6 +139,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin: 20px 2px 10px; font-size: 15px; font-weight: 700; color: var(--text);
     }
+    .section-title-left { display: inline-flex; align-items: center; gap: 7px; }
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -146,7 +149,16 @@
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
     .badge-info { background: var(--info-soft); color: var(--info); }
 
-    /* Brand Logo (icon.svg) */
+    /* Callout Alert Box */
+    .callout-warn {
+      padding: 13px 14px; border-radius: 18px;
+      background: var(--warn-soft); border: 1px solid rgba(217, 119, 6, 0.28);
+      color: var(--text); font-size: 12.5px; line-height: 1.7;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .callout-warn .callout-ico { color: var(--warn); margin-top: 2px; flex-shrink: 0; }
+
+    /* Brand Logo */
     .brand-logo {
       width: 42px; height: 42px; border-radius: 13px; overflow: hidden; flex-shrink: 0;
       box-shadow: var(--shadow-brand); display: flex; align-items: center; justify-content: center;
@@ -191,7 +203,7 @@
     .mode-icon {
       width: 48px; height: 48px; border-radius: 16px; flex-shrink: 0;
       background: var(--brand-grad); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
     }
     .copy-box {
       display: flex; align-items: center; gap: 8px; padding: 10px 12px;
@@ -203,15 +215,15 @@
     /* App Shell */
     #app-shell {
       max-width: 520px; margin: 0 auto;
-      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 104px);
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 106px);
     }
     .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .brand-mark { display: flex; align-items: center; gap: 10px; }
     .icon-btn {
       width: 40px; height: 40px; border-radius: 14px;
       background: var(--surface); border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 17px;
-      box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm); color: var(--text);
     }
 
     /* Hero Card */
@@ -245,18 +257,35 @@
       font-size: 13px; font-weight: 600;
     }
 
-    /* Accounts Strip (Auto-discovered from SMS) */
-    .accounts-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
-    .accounts-strip::-webkit-scrollbar { display: none; }
-    .account-chip {
-      min-width: 162px; padding: 14px; border-radius: 20px;
+    /* Banks & Multi-Accounts Cards */
+    .banks-stack { display: flex; flex-direction: column; gap: 10px; }
+    .bank-card {
       background: var(--surface); border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm); flex-shrink: 0; text-align: right;
+      border-radius: 22px; padding: 14px 15px; box-shadow: var(--shadow-sm);
     }
-    .account-chip.unallocated {
+    .bank-card.unallocated {
       border-color: var(--border-strong);
       background: linear-gradient(135deg, var(--brand-soft), var(--surface));
     }
+    .bank-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .bank-title-group { display: flex; align-items: center; gap: 10px; }
+    .bank-badge-ico {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: var(--brand-soft); color: var(--brand);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sub-accounts-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .sub-acc-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid transparent; transition: border-color 0.2s;
+      width: 100%; text-align: right;
+    }
+    .sub-acc-row:hover { border-color: var(--border-strong); }
+    .quick-bank-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 
     /* Pending Smart Review */
     .review-card {
@@ -272,11 +301,42 @@
     .tag-btn {
       padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: var(--surface-2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .tag-btn:hover, .tag-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
+    /* Categories Grid & Cards */
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 15px; text-align: right;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .cat-card:hover { border-color: var(--border-strong); }
+    .cat-icon-box {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: var(--brand-soft); color: var(--brand);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cat-icon-box.is-income { background: var(--brand-soft); color: var(--brand); }
+    .cat-icon-box.is-transfer { background: var(--info-soft); color: var(--info); }
+    .cat-icon-box.is-expense { background: var(--surface-2); color: var(--brand); }
+
+    .icon-picker-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    }
+    .icon-pick-btn {
+      height: 44px; border-radius: 13px; background: var(--surface-2);
+      border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center;
+      color: var(--text-2);
+    }
+    .icon-pick-btn.selected {
+      background: var(--brand-soft); border-color: var(--brand); color: var(--brand);
+    }
+
     /* Transactions */
     .filter-pills { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+    .filter-pills::-webkit-scrollbar { display: none; }
     .filter-pill {
       padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
       background: var(--surface); border: 1px solid var(--border); white-space: nowrap;
@@ -290,8 +350,8 @@
     }
     .tx-ico {
       width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface-2); color: var(--brand);
     }
     .tx-main { flex: 1; min-width: 0; }
     .tx-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -312,28 +372,27 @@
     .time-bar { width: 100%; background: var(--brand-grad); border-radius: 14px; min-height: 6px; transition: height .4s ease; }
     .time-bar.peak { background: linear-gradient(180deg, #F59E0B, #DC2626); }
 
-    /* Floating Tab Bar */
+    /* Floating Tab Bar (5 Tabs iOS 27 Glass) */
     .tabbar-wrap {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
-      padding: 0 18px calc(var(--safe-bottom) + 10px); pointer-events: none;
+      padding: 0 12px calc(var(--safe-bottom) + 10px); pointer-events: none;
       display: flex; justify-content: center;
     }
     .tabbar {
-      pointer-events: auto; width: 100%; max-width: 460px;
+      pointer-events: auto; width: 100%; max-width: 490px;
       background: var(--glass);
       backdrop-filter: blur(28px) saturate(190%);
       -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-md);
-      border-radius: 28px; padding: 7px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      border-radius: 28px; padding: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
     }
     .tab-btn {
-      padding: 9px 4px; border-radius: 21px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--text-2); font-size: 11px; font-weight: 600;
+      padding: 8px 2px; border-radius: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: var(--text-2); font-size: 10.5px; font-weight: 600;
     }
-    .tab-btn .t-ico { font-size: 19px; line-height: 1; }
     .tab-btn.active { background: var(--brand-soft); color: var(--brand); }
 
     /* Modals */
@@ -369,7 +428,7 @@
     }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
-    .spin { animation: rot 0.8s linear infinite; display: inline-block; }
+    .spin { animation: rot 0.8s linear infinite; display: inline-flex; }
     @keyframes rot { to { transform: rotate(360deg); } }
   </style>
 </head>
@@ -399,11 +458,13 @@
       <button class="key-btn" data-pin="9">9</button>
       <button class="key-btn" style="visibility:hidden"></button>
       <button class="key-btn" data-pin="0">0</button>
-      <button class="key-btn" data-pin="back">⌫</button>
+      <button class="key-btn" data-pin="back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+      </button>
     </div>
   </section>
 
- <!-- شاشة الإعداد الأولي (Onboarding) بالترتيب الجديد -->
+  <!-- شاشة الإعداد الأولي (Onboarding) -->
   <section id="onboarding-screen" class="hidden">
     <div>
       <div class="ob-steps">
@@ -418,31 +479,31 @@
         <div class="brand-logo" style="width:56px;height:56px;border-radius:18px;margin-bottom:14px;">
           <img src="/icon.svg" alt="ميزان" />
         </div>
-        <div class="badge badge-brand" style="margin-bottom:10px;">📱 الخطوة 1 من 4</div>
+        <div class="badge badge-brand" style="margin-bottom:10px;">الخطوة 1 من 4</div>
         <h1 style="margin:0 0 6px;font-size:25px;">ثبّت ميزان كتطبيق على الآيفون</h1>
         <p style="margin:0 0 16px;color:var(--text-2);font-size:14px;line-height:1.7;">
           أضف الموقع للشاشة الرئيسية أولاً ليعمل بشاشة كاملة بدون شريط سفاري وتُحفظ بياناتك وإشعاراتك بشكل دائم:
         </p>
         <div class="card" style="line-height:2.1;font-size:14px;">
           <div><b>1.</b> تأكد أنك فاتح الرابط من متصفح <b>Safari</b>.</div>
-          <div><b>2.</b> اضغط على زر <b>المشاركة (⬆️)</b> في شريط السفاري بالأسفل.</div>
+          <div><b>2.</b> اضغط على زر <b>المشاركة</b> في شريط السفاري بالأسفل.</div>
           <div><b>3.</b> اختر <b>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</b>.</div>
-          <div><b>4.</b> افتح أيقونة <b>ميزان</b> من شاشتك وستنتقل تلقائياً للخطوة التالية!</div>
+          <div><b>4.</b> افتح أيقونة <b>ميزان</b> من شاشتك وستنتقل تلقائياً للخطوة التالية.</div>
           <div id="ob-pwa-status" class="badge badge-info" style="margin-top:12px;"></div>
         </div>
       </div>
 
-      <!-- الخطوة 2: إضافة وربط اختصار الآيفون بزر واحد -->
+      <!-- الخطوة 2: إضافة وربط اختصار الآيفون بزر واحد + تنبيه تفعيل Automation -->
       <div id="ob-step-2" class="hidden">
-        <div class="badge badge-brand" style="margin-bottom:10px;">⚡ الخطوة 2 من 4</div>
+        <div class="badge badge-brand" style="margin-bottom:10px;">الخطوة 2 من 4</div>
         <h2 style="margin:0 0 6px;font-size:23px;">أضف اختصار الآيفون (Shortcut)</h2>
         <p style="margin:0 0 14px;color:var(--text-2);font-size:13px;line-height:1.7;">
-          يلتقط رسائل البنوك تلقائياً (البنك، آخر 4 أرقام، المبلغ، الوقت، المحل، التحويلات الداخلية) ويرسلها لتطبيقك بأمان كامل.
+          يلتقط رسائل البنوك تلقائياً (البنك، رقم الحساب، المبلغ، الوقت، المحل، التحويلات الداخلية) ويرسلها لتطبيقك بأمان كامل.
         </p>
 
         <div class="card" style="margin-bottom:12px;">
           <button type="button" id="ob-smart-shortcut-btn" class="btn-primary">
-            ⚡ إضافة وربط اختصار ميزان للآيفون
+            إضافة وربط اختصار ميزان للآيفون
           </button>
           <div id="ob-shortcut-hint" style="font-size:12px;color:var(--text-2);margin-top:10px;line-height:1.6;text-align:center;">
             اضغط الزر لإضافة الاختصار، ثم ارجع هنا واضغط نفس الزر لربط مفتاحك تلقائياً بدون أي كتابة.
@@ -451,6 +512,16 @@
             <button type="button" id="ob-reset-shortcut-stage" class="hidden" style="font-size:11px;color:var(--text-2);text-decoration:underline;">
               إعادة تحميل الاختصار من البداية
             </button>
+          </div>
+
+          <div class="callout-warn" style="margin-top:14px;">
+            <span class="callout-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <div>
+              <b>تنبيه مهم لتشغيل الالتقاط التلقائي:</b><br/>
+              بعد إضافة الاختصار، افتح تطبيق <b>الاختصارات</b> ← تبويب <b>التحكم التلقائي (Automation)</b> ← تأكد من تفعيل <b>Automation</b> (بالأخضر) أو اربطه برسائل <code>SAR</code> و<code>ريال</code> على <b>التشغيل فوراً (Run Immediately)</b>.
+            </div>
           </div>
 
           <details style="margin-top:12px;font-size:12px;color:var(--text-2);">
@@ -469,7 +540,7 @@
         </div>
 
         <div class="card" style="padding:14px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">📥 استيراد رسائل البنوك السابقة (اختياري)</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">استيراد رسائل البنوك السابقة (اختياري)</div>
           <div style="font-size:12px;color:var(--text-2);margin-bottom:10px;line-height:1.6;">
             لديك ملف رسائل بنكية مُصدّر (JSON / CSV / TXT)؟ ارفعه الآن ليتعرف التطبيق على جميع بنوكك وتحليلاتك فوراً.
           </div>
@@ -482,14 +553,16 @@
 
       <!-- الخطوة 3: اختيار نظام الدخل -->
       <div id="ob-step-3" class="hidden">
-        <div class="badge badge-brand" style="margin-bottom:10px;">💼 الخطوة 3 من 4</div>
+        <div class="badge badge-brand" style="margin-bottom:10px;">الخطوة 3 من 4</div>
         <h2 style="margin:0 0 6px;font-size:24px;">اختر نظام دخلك</h2>
         <p style="margin:0 0 18px;color:var(--text-2);font-size:14px;line-height:1.7;">
           نضبط لك الحد اليومي الذكي وتحليلات الصرف بناءً على طريقة دخلك.
         </p>
 
         <button class="mode-card selected" id="choose-freelance" type="button">
-          <div class="mode-icon">💼</div>
+          <div class="mode-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
           <div>
             <div style="font-weight:700;font-size:16px;margin-bottom:4px;">أعمال حرة ومتاجر <span class="badge badge-brand">الأذكى</span></div>
             <div style="font-size:13px;color:var(--text-2);line-height:1.6;">
@@ -499,7 +572,9 @@
         </button>
 
         <button class="mode-card" id="choose-salary" type="button">
-          <div class="mode-icon" style="background:var(--surface-2);color:var(--brand);">🏦</div>
+          <div class="mode-icon" style="background:var(--surface-2);color:var(--brand);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+          </div>
           <div>
             <div style="font-weight:700;font-size:16px;margin-bottom:4px;">إضافة راتبك مع موعد الاستلام</div>
             <div style="font-size:13px;color:var(--text-2);line-height:1.6;">
@@ -511,10 +586,10 @@
 
       <!-- الخطوة 4: المبلغ المتوفر الآن أو إعداد الراتب -->
       <div id="ob-step-4" class="hidden">
-        <div class="badge badge-brand" style="margin-bottom:10px;">💰 الخطوة 4 من 4</div>
+        <div class="badge badge-brand" style="margin-bottom:10px;">الخطوة 4 من 4</div>
         <h2 id="ob4-title" style="margin:0 0 6px;font-size:23px;">كم المبلغ اللي معك الآن؟</h2>
         <p id="ob4-desc" style="margin:0 0 18px;color:var(--text-2);font-size:13px;line-height:1.7;">
-          اكتب إجمالي المبلغ الموجود في جميع حساباتك البنكية حالياً. سيتعرف التطبيق على بنوكك تلقائياً من رسائل SMS ثم يمكنك تقسيم المبلغ عليها.
+          اكتب إجمالي المبلغ الموجود في جميع حساباتك البنكية حالياً. سيتعرف التطبيق على بنوكك تلقائياً من رسائل SMS ويمكنك أيضاً إضافة بنوكك وحساباتك وتسميتها في أي وقت.
         </p>
 
         <div id="ob-salary-fields" class="hidden">
@@ -534,7 +609,7 @@
           </label>
           <input type="number" step="0.01" id="ob-total-balance" class="input input-xl num" placeholder="0.00" />
           <div style="margin-top:12px;font-size:12px;color:var(--text-2);text-align:center;line-height:1.6;">
-            ✨ فور وصول أول رسالة من أي بنك، سيظهر البنك تلقائياً وتتمكن من تقسيم هذا الرصيد عليه.
+            يمكنك تقسيم هذا الرصيد على بنوكك وحساباتك المتعددة من الشاشة الرئيسية مباشرة.
           </div>
         </div>
       </div>
@@ -555,13 +630,17 @@
         </div>
         <div>
           <div style="font-weight:800;font-size:17px;line-height:1.1;">ميزان</div>
-          <div id="header-mode-label" style="font-size:12px;color:var(--text-2);">أعمال حرة • خاص ومشفّر</div>
+          <div id="header-mode-label" style="font-size:12px;color:var(--text-2);">أعمال حرة • تلقائي ومشفّر</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="icon-btn" id="btn-sync-inbox" title="مزامنة رسائل الآيفون الآن">🔄</button>
-        <button class="icon-btn" id="btn-theme-toggle" title="تبديل الثيم">🌙</button>
-        <button class="icon-btn hidden" id="btn-quick-lock" title="قفل التطبيق">🔒</button>
+        <button class="icon-btn" id="btn-sync-inbox" title="مزامنة رسائل الآيفون الآن">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme-toggle" title="تبديل الثيم"></button>
+        <button class="icon-btn hidden" id="btn-quick-lock" title="قفل التطبيق">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
       </div>
     </header>
 
@@ -597,20 +676,26 @@
       <!-- بطاقة التعلّم الذكي للعمليات الجديدة غير المصنفة -->
       <div id="pending-review-section" class="review-card hidden">
         <div class="row-between">
-          <div style="font-weight:700;font-size:14px;">🧠 عمليات تحتاج تصنيفك لمرة واحدة</div>
+          <div style="font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span>عمليات تحتاج تصنيفك لمرة واحدة</span>
+          </div>
           <span class="badge badge-brand" id="pending-count">0</span>
         </div>
         <div style="font-size:12px;color:var(--text-2);margin-top:3px;">بمجرد اختيار التصنيف سيحفظه التطبيق تلقائياً لجميع المرات القادمة</div>
         <div id="pending-review-list"></div>
       </div>
 
-      <!-- البنوك المكتشفة تلقائياً من SMS + زر تقسيم الرصيد -->
+      <!-- قسم البنوك والحسابات المتعددة (يدوي + تلقائي من SMS) -->
       <div class="section-title">
-        <span>بنوكي وحساباتي (مكتشفة من SMS)</span>
-        <button class="btn-ghost" id="btn-open-allocate">⚖️ تقسيم الرصيد</button>
+        <span>بنوكي وحساباتي</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-ghost" id="btn-open-allocate" title="ضبط الرصيد غير الموزّع">توزيع الرصيد</button>
+          <button class="btn-ghost" id="btn-open-add-bank">+ إضافة بنك</button>
+        </div>
       </div>
       <div id="commitments-reserved-hint" style="font-size:12px;color:var(--text-2);margin:-4px 2px 8px;"></div>
-      <div class="accounts-strip" id="accounts-strip"></div>
+      <div class="banks-stack" id="banks-accounts-list"></div>
 
       <!-- سجل العمليات -->
       <div class="section-title">
@@ -626,9 +711,32 @@
       <div id="transactions-list"></div>
     </section>
 
-    <!-- تبويب 2: التحليلات الذكية -->
+    <!-- تبويب 2: الفئات (جديد بالكامل) -->
+    <section id="tab-categories" class="hidden">
+      <div class="section-title" style="margin-top:4px;">
+        <span>الفئات والتصنيفات</span>
+        <button class="btn-ghost" id="btn-open-add-category">+ إضافة فئة جديدة</button>
+      </div>
+
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="filter-pills" id="cat-type-filters" style="margin-bottom:0;">
+          <button class="filter-pill active" data-cfilter="all">الكل</button>
+          <button class="filter-pill" data-cfilter="expense">المصاريف</button>
+          <button class="filter-pill" data-cfilter="income">الدخل</button>
+          <button class="filter-pill" data-cfilter="transfer">التحويلات</button>
+        </div>
+        <select id="cat-period-select" class="input" style="width:auto;padding:7px 12px;font-size:12px;border-radius:999px;">
+          <option value="month">هذا الشهر</option>
+          <option value="all">كل الأوقات</option>
+        </select>
+      </div>
+
+      <div class="cat-grid" id="categories-grid"></div>
+    </section>
+
+    <!-- تبويب 3: التحليلات الذكية -->
     <section id="tab-analytics" class="hidden">
-      <div class="section-title" style="margin-top:4px;"><span>🔍 وين تتسرب فلوسي؟</span></div>
+      <div class="section-title" style="margin-top:4px;"><span>وين تتسرب فلوسي؟</span></div>
       <div class="card" style="margin-bottom:14px;">
         <div id="leaks-summary" style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.6;"></div>
         <div id="leaks-categories"></div>
@@ -637,20 +745,20 @@
         <div id="leaks-merchants"></div>
       </div>
 
-      <div class="section-title"><span>⏰ أي وقت في اليوم أصرف فيه أكثر؟</span></div>
+      <div class="section-title"><span>أي وقت في اليوم أصرف فيه أكثر؟</span></div>
       <div class="card" style="margin-bottom:14px;">
         <div id="peak-time-insight" style="font-size:13px;font-weight:600;margin-bottom:8px;"></div>
         <div class="time-grid" id="time-chart"></div>
       </div>
 
-      <div class="section-title"><span>📅 المبلغ الي معاك كم يوصل للشهر الجديد؟</span></div>
+      <div class="section-title"><span>المبلغ الي معاك كم يوصل للشهر الجديد؟</span></div>
       <div class="card" style="margin-bottom:14px;" id="runway-detail-card"></div>
 
-      <div class="section-title"><span>🏦 توزيع الصرف والدخل حسب البنك</span></div>
+      <div class="section-title"><span>توزيع الصرف والدخل حسب البنك</span></div>
       <div class="card" id="banks-breakdown"></div>
     </section>
 
-    <!-- تبويب 3: الالتزامات الشهرية -->
+    <!-- تبويب 4: الالتزامات الشهرية -->
     <section id="tab-commitments" class="hidden">
       <div class="hero-card" style="margin-bottom:14px;">
         <div class="hero-top">
@@ -665,9 +773,9 @@
       <div id="commitments-list"></div>
     </section>
 
-    <!-- تبويب 4: الإعدادات والربط والإشعارات -->
+    <!-- تبويب 5: الإعدادات والربط والإشعارات -->
     <section id="tab-settings" class="hidden">
-      <div class="section-title" style="margin-top:4px;"><span>🔔 إشعارات العمليات الفورية</span></div>
+      <div class="section-title" style="margin-top:4px;"><span>إشعارات العمليات الفورية</span></div>
       <div class="card" style="margin-bottom:14px;">
         <div class="row-between" style="margin-bottom:12px;">
           <div>
@@ -676,18 +784,50 @@
           </div>
           <button class="btn-ghost" id="btn-enable-notif">تفعيل</button>
         </div>
-        <button class="btn-secondary" id="btn-test-notif" style="font-size:13px;padding:11px;">🔔 إرسال إشعار تجريبي</button>
+        <button class="btn-secondary" id="btn-test-notif" style="font-size:13px;padding:11px;">إرسال إشعار تجريبي</button>
       </div>
 
-      <div class="section-title"><span>📥 استيراد رسائل البنوك السابقة (اختياري)</span></div>
+      <div class="section-title"><span>شورت كت الآيفون والربط التلقائي</span></div>
+      <div class="card" style="margin-bottom:14px;">
+        <button class="btn-primary" id="set-smart-shortcut-btn" style="margin-bottom:8px;">إضافة وربط اختصار الآيفون</button>
+        <div style="text-align:center;margin-bottom:12px;">
+          <button type="button" id="set-reset-shortcut-stage" style="font-size:11px;color:var(--text-2);text-decoration:underline;">
+            إعادة تحميل الاختصار من iCloud
+          </button>
+        </div>
+
+        <div class="callout-warn" style="margin-bottom:12px;">
+          <span class="callout-ico">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+          <div>
+            <b>تذكير تفعيل الأتمتة:</b><br/>
+            تأكد في تطبيق <b>الاختصارات</b> داخل تبويب <b>التحكم التلقائي (Automation)</b> أن خيار <b>Automation</b> مفعّل بالأخضر على <b>التشغيل فوراً</b>.
+          </div>
+        </div>
+
+        <label style="font-size:12px;font-weight:700;color:var(--text-2);">رابط Webhook (للعمل الصامت بالخلفية)</label>
+        <div class="copy-box">
+          <code id="set-webhook-url"></code>
+          <button class="btn-ghost" data-copy-target="set-webhook-url" style="padding:6px 10px;font-size:11px;">نسخ</button>
+        </div>
+        <label style="font-size:12px;font-weight:700;color:var(--text-2);display:block;margin-top:10px;">المفتاح السري (Header: x-mizan-key)</label>
+        <div class="copy-box">
+          <code id="set-secret-key"></code>
+          <button class="btn-ghost" data-copy-target="set-secret-key" style="padding:6px 10px;font-size:11px;">نسخ</button>
+        </div>
+        <button class="btn-secondary" id="btn-regen-key" style="margin-top:12px;font-size:13px;">توليد مفتاح سري جديد</button>
+      </div>
+
+      <div class="section-title"><span>استيراد رسائل البنوك السابقة (اختياري)</span></div>
       <div class="card" style="margin-bottom:14px;">
         <p style="font-size:12px;color:var(--text-2);margin:0 0 12px;line-height:1.7;">
           ارفع ملف رسائل SMS البنكية المُصدّر (JSON أو CSV أو TXT) ليتعرف التطبيق على جميع بنوكك ويبني تحليلاتك فوراً على جهازك.
         </p>
-        <button class="btn-secondary" id="btn-open-import-settings">📂 اختيار ورفع ملف الرسائل</button>
+        <button class="btn-secondary" id="btn-open-import-settings">اختيار ورفع ملف الرسائل</button>
       </div>
 
-      <div class="section-title"><span>⚙️ نظام الدخل</span></div>
+      <div class="section-title"><span>نظام الدخل</span></div>
       <div class="card" style="margin-bottom:14px;">
         <div class="field">
           <label>نوع الاستخدام</label>
@@ -705,36 +845,10 @@
         <button class="btn-secondary" id="btn-save-mode">حفظ إعدادات الدخل</button>
       </div>
 
-      <div class="section-title"><span>⚡ شورت كت الآيفون والربط التلقائي</span></div>
-      <div class="card" style="margin-bottom:14px;">
-        <button class="btn-primary" id="set-smart-shortcut-btn" style="margin-bottom:8px;">⚡ إضافة وربط اختصار الآيفون</button>
-        <div style="text-align:center;margin-bottom:10px;">
-          <button type="button" id="set-reset-shortcut-stage" style="font-size:11px;color:var(--text-2);text-decoration:underline;">
-            إعادة تحميل الاختصار من iCloud
-          </button>
-        </div>
-        <label style="font-size:12px;font-weight:700;color:var(--text-2);">رابط Webhook (للعمل الصامت بالخلفية)</label>
-        <div class="copy-box">
-          <code id="set-webhook-url"></code>
-          <button class="btn-ghost" data-copy-target="set-webhook-url" style="padding:6px 10px;font-size:11px;">نسخ</button>
-        </div>
-        <label style="font-size:12px;font-weight:700;color:var(--text-2);display:block;margin-top:10px;">المفتاح السري (Header: x-mizan-key)</label>
-        <div class="copy-box">
-          <code id="set-secret-key"></code>
-          <button class="btn-ghost" data-copy-target="set-secret-key" style="padding:6px 10px;font-size:11px;">نسخ</button>
-        </div>
-        <label style="font-size:12px;font-weight:700;color:var(--text-2);display:block;margin-top:10px;">الرابط المحلي 100% (بدون سيرفر نهائياً)</label>
-        <div class="copy-box">
-          <code id="set-local-ingest-url"></code>
-          <button class="btn-ghost" data-copy-target="set-local-ingest-url" style="padding:6px 10px;font-size:11px;">نسخ</button>
-        </div>
-        <button class="btn-secondary" id="btn-regen-key" style="margin-top:12px;font-size:13px;">توليد مفتاح سري جديد</button>
-      </div>
-
-      <div class="section-title"><span>🧠 الذاكرة الذكية (ما تعلّمه التطبيق)</span></div>
+      <div class="section-title"><span>الذاكرة الذكية (ما تعلّمه التطبيق)</span></div>
       <div class="card" style="margin-bottom:14px;" id="learned-rules-list"></div>
 
-      <div class="section-title"><span>🔐 الخصوصية والنسخ السحابي المشفّر (Zero-Knowledge)</span></div>
+      <div class="section-title"><span>الخصوصية والنسخ السحابي المشفّر (Zero-Knowledge)</span></div>
       <div class="card" style="margin-bottom:14px;">
         <div class="row-between" style="margin-bottom:12px;">
           <div>
@@ -748,34 +862,129 @@
           تُشفّر بياناتك على جهازك بتشفير <b>AES-256-GCM</b> بكلمة مرور لا يعرفها غيرك (حتى صاحب الموقع لا يستطيع قراءتها). يمكنك حفظ الملف مباشرة في <b>Google Drive</b> أو <b>iCloud Drive</b>.
         </p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button class="btn-secondary" id="btn-export-enc">☁️ تصدير مشفّر</button>
-          <button class="btn-secondary" id="btn-import-enc">📥 استعادة مشفّرة</button>
+          <button class="btn-secondary" id="btn-export-enc">تصدير مشفّر</button>
+          <button class="btn-secondary" id="btn-import-enc">استعادة مشفّرة</button>
         </div>
         <input type="file" id="import-file-input" accept=".mizan,.json,.enc" class="hidden" />
       </div>
 
       <div class="card" style="margin-bottom:16px;">
-        <button class="btn-danger" id="btn-reset-all">🗑️ مسح جميع البيانات وإعادة الضبط</button>
+        <button class="btn-danger" id="btn-reset-all">مسح جميع البيانات وإعادة الضبط</button>
       </div>
     </section>
   </main>
 
-  <!-- شريط التنقل السفلي العائم iOS 27 -->
+  <!-- شريط التنقل السفلي العائم iOS 27 (5 تبويبات بأيقونات 2027) -->
   <nav class="tabbar-wrap hidden" id="tabbar-wrap">
     <div class="tabbar">
-      <button class="tab-btn active" data-tab="home"><span class="t-ico">🏠</span><span>الرئيسية</span></button>
-      <button class="tab-btn" data-tab="analytics"><span class="t-ico">📊</span><span>التحليلات</span></button>
-      <button class="tab-btn" data-tab="commitments"><span class="t-ico">📅</span><span>التزاماتي</span></button>
-      <button class="tab-btn" data-tab="settings"><span class="t-ico">⚙️</span><span>الإعدادات</span></button>
+      <button class="tab-btn active" data-tab="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="tab-btn" data-tab="categories">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+        <span>الفئات</span>
+      </button>
+      <button class="tab-btn" data-tab="analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>التحليلات</span>
+      </button>
+      <button class="tab-btn" data-tab="commitments">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>التزاماتي</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>الإعدادات</span>
+      </button>
     </div>
   </nav>
 
-  <!-- نافذة: تقسيم الرصيد الإجمالي على البنوك المكتشفة من الرسائل -->
+  <!-- نافذة: إضافة بنك جديد يدوياً -->
+  <div class="modal-backdrop hidden" id="modal-add-bank">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 style="margin:0;font-size:18px;">إضافة بنك وحساب</h3>
+        <button class="icon-btn" data-close-modal="modal-add-bank" style="width:34px;height:34px;">✕</button>
+      </div>
+      <div class="field">
+        <label>اختيار سريع أو اكتب اسم البنك</label>
+        <div class="quick-bank-pills" id="quick-bank-picks">
+          <button type="button" class="tag-btn" data-pick-bank="مصرف الراجحي">الراجحي</button>
+          <button type="button" class="tag-btn" data-pick-bank="الراجحي أعمال">الراجحي أعمال</button>
+          <button type="button" class="tag-btn" data-pick-bank="البنك الأهلي SNB">الأهلي SNB</button>
+          <button type="button" class="tag-btn" data-pick-bank="مصرف الإنماء">الإنماء</button>
+          <button type="button" class="tag-btn" data-pick-bank="بنك الرياض">الرياض</button>
+          <button type="button" class="tag-btn" data-pick-bank="بنك البلاد">البلاد</button>
+          <button type="button" class="tag-btn" data-pick-bank="برق Barq">برق Barq</button>
+          <button type="button" class="tag-btn" data-pick-bank="STC Bank / Pay">STC Bank</button>
+        </div>
+        <input type="text" id="new-bank-name" class="input" placeholder="مثال: مصرف الراجحي" />
+      </div>
+      <div class="divider"></div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:10px;color:var(--brand);">الحساب الأول داخل هذا البنك (يمكنك إضافة حسابات أخرى لاحقاً)</div>
+      <div class="field">
+        <label>اسم الحساب</label>
+        <input type="text" id="new-bank-acc-name" class="input" placeholder="مثال: الحساب الجاري، حساب الادخار، بطاقة فيزا" value="الحساب الجاري" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>آخر 4 أرقام (للتعرف من SMS)</label>
+          <input type="text" maxlength="4" id="new-bank-acc-last4" class="input num" placeholder="اختياري: 4821" />
+        </div>
+        <div class="field">
+          <label>الرصيد الحالي (ر.س)</label>
+          <input type="number" step="0.01" id="new-bank-acc-bal" class="input num" placeholder="0.00" />
+        </div>
+      </div>
+      <label id="new-bank-deduct-wrap" class="hidden" style="display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;margin:4px 0 14px;cursor:pointer;">
+        <input type="checkbox" id="new-bank-deduct-unalloc" checked style="width:18px;height:18px;accent-color:var(--brand);" />
+        <span id="new-bank-deduct-label">خصم المبلغ من الرصيد غير الموزّع</span>
+      </label>
+      <button class="btn-primary" id="btn-save-new-bank">حفظ البنك والحساب</button>
+    </div>
+  </div>
+
+  <!-- نافذة: إضافة أو تعديل حساب فرعي داخل بنك -->
+  <div class="modal-backdrop hidden" id="modal-sub-account">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 style="margin:0;font-size:18px;" id="sub-acc-modal-title">إضافة حساب داخل البنك</h3>
+        <button class="icon-btn" data-close-modal="modal-sub-account" style="width:34px;height:34px;">✕</button>
+      </div>
+      <input type="hidden" id="sub-bank-id" />
+      <input type="hidden" id="sub-acc-id" />
+      <div class="field">
+        <label>اسم الحساب</label>
+        <input type="text" id="sub-acc-name" class="input" placeholder="مثال: حساب الادخار، بطاقة السفر، حساب المتجر" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>آخر 4 أرقام (للتعرف من SMS)</label>
+          <input type="text" maxlength="4" id="sub-acc-last4" class="input num" placeholder="اختياري: 7058" />
+        </div>
+        <div class="field">
+          <label>رصيد الحساب (ر.س)</label>
+          <input type="number" step="0.01" id="sub-acc-bal" class="input num" placeholder="0.00" />
+        </div>
+      </div>
+      <label id="sub-acc-deduct-wrap" class="hidden" style="display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;margin:4px 0 14px;cursor:pointer;">
+        <input type="checkbox" id="sub-acc-deduct-unalloc" checked style="width:18px;height:18px;accent-color:var(--brand);" />
+        <span id="sub-acc-deduct-label">خصم المبلغ من الرصيد غير الموزّع</span>
+      </label>
+      <button class="btn-primary" id="btn-save-sub-acc">حفظ الحساب</button>
+      <button class="btn-danger hidden" id="btn-delete-sub-acc" style="margin-top:10px;">حذف هذا الحساب</button>
+    </div>
+  </div>
+
+  <!-- نافذة: تعديل الرصيد الكلي / غير الموزّع -->
   <div class="modal-backdrop hidden" id="modal-allocate">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 style="margin:0;font-size:18px;">⚖️ تقسيم رصيدك على البنوك المكتشفة</h3>
+        <h3 style="margin:0;font-size:18px;">توزيع الرصيد وضبط السيولة</h3>
         <button class="icon-btn" data-close-modal="modal-allocate" style="width:34px;height:34px;">✕</button>
       </div>
       <div class="card" style="padding:13px;margin-bottom:14px;">
@@ -784,34 +993,74 @@
           <b class="num" id="alloc-total-val" style="color:var(--brand);font-size:16px;">0.00 ر.س</b>
         </div>
         <div class="row-between" style="font-size:13px;">
-          <span style="color:var(--text-2);">متبقي غير موزّع على البنوك</span>
+          <span style="color:var(--text-2);">متبقي غير موزّع على الحسابات</span>
           <b class="num" id="alloc-unallocated-val">0.00 ر.س</b>
         </div>
       </div>
-
       <div class="field">
-        <label>تعديل إجمالي المبلغ الكلي في جميع حساباتك (ر.س)</label>
+        <label>إجمالي المبلغ الكلي في جميع حساباتك (ر.س)</label>
         <input type="number" step="0.01" id="alloc-total-input" class="input num" />
       </div>
-
-      <div class="divider"></div>
-      <div style="font-weight:700;font-size:14px;margin-bottom:10px;">البنوك والحسابات التي تعرّف عليها التطبيق من رسائل SMS:</div>
       <div id="alloc-banks-list"></div>
-
-      <button class="btn-primary" id="btn-save-allocate" style="margin-top:14px;">حفظ التقسيم</button>
+      <button class="btn-primary" id="btn-save-allocate" style="margin-top:14px;">حفظ التعديلات</button>
     </div>
   </div>
 
-  <!-- نافذة: استيراد رسائل البنوك السابقة (اختياري) -->
+  <!-- نافذة: إضافة فئة مخصصة جديدة -->
+  <div class="modal-backdrop hidden" id="modal-add-category">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 style="margin:0;font-size:18px;">إضافة فئة جديدة</h3>
+        <button class="icon-btn" data-close-modal="modal-add-category" style="width:34px;height:34px;">✕</button>
+      </div>
+      <div class="field">
+        <label>اسم الفئة</label>
+        <input type="text" id="new-cat-name" class="input" placeholder="مثال: نادي رياضي، حلاقة وعناية، هدايا، مستلزمات عمل" />
+      </div>
+      <div class="field">
+        <label>نوع الفئة</label>
+        <select id="new-cat-type" class="input">
+          <option value="expense">مصروف (يُخصم من الحد اليومي)</option>
+          <option value="income">دخل / إيراد (يزيد الرصيد والحد اليومي)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>اختر أيقونة الفئة</label>
+        <div class="icon-picker-grid" id="new-cat-icon-grid"></div>
+      </div>
+      <div class="field">
+        <label>كلمات مفتاحية للتعرف التلقائي من SMS (اختياري)</label>
+        <input type="text" id="new-cat-keywords" class="input" placeholder="مثال: وقت اللياقة, fitness, gym" />
+      </div>
+      <button class="btn-primary" id="btn-save-new-category">حفظ الفئة</button>
+    </div>
+  </div>
+
+  <!-- نافذة: تفاصيل وعمليات فئة محددة -->
+  <div class="modal-backdrop hidden" id="modal-category-detail">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 style="margin:0;font-size:18px;" id="cat-detail-title">تفاصيل الفئة</h3>
+        <button class="icon-btn" data-close-modal="modal-category-detail" style="width:34px;height:34px;">✕</button>
+      </div>
+      <div id="cat-detail-summary" class="card" style="padding:13px;margin-bottom:14px;"></div>
+      <div id="cat-detail-tx-list"></div>
+      <button class="btn-danger hidden" id="btn-delete-custom-cat" style="margin-top:12px;">حذف هذه الفئة المخصصة</button>
+    </div>
+  </div>
+
+  <!-- نافذة: استيراد رسائل البنوك السابقة -->
   <div class="modal-backdrop hidden" id="modal-import-sms">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 style="margin:0;font-size:18px;">📥 استيراد رسائل SMS البنكية</h3>
+        <h3 style="margin:0;font-size:18px;">استيراد رسائل SMS البنكية</h3>
         <button class="icon-btn" data-close-modal="modal-import-sms" style="width:34px;height:34px;">✕</button>
       </div>
       <p style="font-size:13px;color:var(--text-2);margin:0 0 14px;line-height:1.7;">
-        يدعم ملفات <b>JSON</b> (من سكربت استخراج رسائل الآيفون) أو <b>CSV</b> (مثل iMazing) أو <b>TXT</b> (كل رسالة بفقرة منفصلة). تتم المعالجة على جهازك فقط.
+        يدعم ملفات <b>JSON</b> أو <b>CSV</b> أو <b>TXT</b>. تتم المعالجة على جهازك فقط.
       </p>
       <div class="field">
         <label>اختر ملف الرسائل</label>
