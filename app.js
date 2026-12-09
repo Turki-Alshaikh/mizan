@@ -96,6 +96,7 @@
       salaryAmount: 0,
       salaryDay: 27,
       secretKey: generateSecretKey(),
+      vaultKey: generateSecretKey(), // مفتاح تشفير محلي لا يغادر جهازك أبداً
       shortcutStage: "idle", // idle | added | paired
       pinHash: null,
       notificationsEnabled: false,
@@ -110,6 +111,7 @@
 
   let state = loadState();
   let currentTab = "home";
+  let banksExpanded = false; // مطوي تلقائياً في الصفحة الرئيسية
   let currentTxFilter = "all";
   let currentCatFilter = "all";
   let currentCatPeriod = "month";
@@ -158,6 +160,7 @@
         });
         merged.banks = Array.from(grouped.values());
       }
+      if (!merged.vaultKey) merged.vaultKey = generateSecretKey();
       return merged;
     } catch {
       return defaultState();
@@ -206,9 +209,91 @@
     }, 600);
   }
 
+  function openMizanIDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("No IDB"));
+      const req = indexedDB.open("mizan_local_db", 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSaveState(jsonStr) {
+    try {
+      const db = await openMizanIDB();
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(jsonStr, CONFIG.STORAGE_KEY);
+    } catch {}
+  }
+
+  async function idbLoadState() {
+    try {
+      const db = await openMizanIDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction("kv", "readonly");
+        const req = tx.objectStore("kv").get(CONFIG.STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function importRawVaultKey(hexSecret) {
+    const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mizan_vault_v1:" + hexSecret));
+    return crypto.subtle.importKey("raw", hashBuf, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  }
+
+  async function encryptWithVaultKey(dataObj, hexKey) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await importRawVaultKey(hexKey);
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(dataObj)));
+    const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    return { v: 1, alg: "AES-256-GCM", iv: toB64(iv), data: toB64(cipherBuf) };
+  }
+
+  async function decryptWithVaultKey(pkg, hexKey) {
+    const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    const key = await importRawVaultKey(hexKey);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(pkg.iv) }, key, fromB64(pkg.data));
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  let vaultSyncTimer = null;
+  async function autoSyncEncryptedVault(immediate = false) {
+    if (!state.onboarded || !state.secretKey || !state.vaultKey) return;
+    const run = async () => {
+      try {
+        const encryptedVault = await encryptWithVaultKey(state, state.vaultKey);
+        const res = await fetch("/.netlify/functions/sms-inbox", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-mizan-key": state.secretKey },
+          body: JSON.stringify({ action: "save-vault", vault: encryptedVault })
+        });
+        if (res.ok) {
+          const el = $("autosave-status-text");
+          if (el) {
+            const nowStr = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+            el.textContent = `مفعّل — آخر حفظ تلقائي الساعة ${nowStr}`;
+          }
+        }
+      } catch {}
+    };
+    clearTimeout(vaultSyncTimer);
+    if (immediate) return run();
+    vaultSyncTimer = setTimeout(run, 1200);
+  }
+
   function saveState() {
-    localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    localStorage.setItem(CONFIG.STORAGE_KEY, serialized);
+    idbSaveState(serialized);
     syncBudgetSnapshotToServer();
+    autoSyncEncryptedVault(false);
   }
 
   function $(id) { return document.getElementById(id); }
@@ -459,7 +544,28 @@
   }
 
   // ---------------- اكتشاف البنوك والحسابات تلقائياً من SMS ----------------
-  function autoDiscoverBankAndAccount(bankName, last4, smsBalance = null, txDateIso = null) {
+function extractAccountLast4List(text) {
+    const patterns = [
+      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|حساب(?:\s*رقم)?|مدى|فيزا|ماستر|card|visa|mada|mastercard|acc|account|a\/c|ending(?:\s*in)?)\s*[:\-]?\s*(?:رقم|تنتهي\s*بـ?)?\s*[*#xX\-]*(\d{4})\b/gi,
+      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|حساب(?:\s*رقم)?|مدى|فيزا|ماستر|card|visa|mada|acc|account)\s*[:\-]?\s*(\d{4})[*#xX]+/gi,
+      /[*xX]{1,4}\s*(\d{4})\b/g,
+      /\b(\d{4})\s*[*xX]{2,4}/g,
+      /(?:من|إلى|الى|from|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi
+    ];
+    const found = [];
+    for (const rgx of patterns) {
+      for (const m of text.matchAll(rgx)) {
+        const d = m[1];
+        const num = Number(d);
+        if (d && !(num >= 2020 && num <= 2035) && !found.includes(d)) {
+          found.push(d);
+        }
+      }
+    }
+    return found;
+  }
+
+  function autoDiscoverBankAndAccount(bankName, last4, smsBalance = null, txDateIso = null, isCard = false) {
     const cleanBank = (bankName || "").trim();
     const cleanLast4 = (last4 || "").trim();
     if ((!cleanBank || cleanBank === "بنك غير محدد") && !cleanLast4) return null;
@@ -467,6 +573,7 @@
     let targetBank = null;
     let targetAcc = null;
 
+    // 1) البحث أولاً بآخر 4 أرقام في جميع البنوك والحسابات (تُكتشف تلقائياً)
     if (cleanLast4) {
       for (const b of state.banks) {
         const found = (b.accounts || []).find((a) => a.last4 === cleanLast4);
@@ -478,6 +585,7 @@
       }
     }
 
+    // 2) البحث عن البنك بالاسم أو إنشاؤه تلقائياً
     if (!targetBank && cleanBank && cleanBank !== "بنك غير محدد") {
       targetBank = state.banks.find((b) =>
         normalizeKey(b.name) === normalizeKey(cleanBank) ||
@@ -485,7 +593,6 @@
         normalizeKey(cleanBank).includes(normalizeKey(b.name))
       );
     }
-
     if (!targetBank) {
       targetBank = {
         id: uid(),
@@ -495,16 +602,18 @@
       state.banks.push(targetBank);
     }
 
+    // 3) إذا لم تكن البطاقة/الحساب موجودة مسبقاً، يضيفها التطبيق تلقائياً داخل البنك
     if (!targetAcc) {
       if (cleanLast4) {
-        const unnamedAcc = (targetBank.accounts || []).find((a) => !a.last4 && a.name === "الحساب الرئيسي");
-        if (unnamedAcc) {
-          unnamedAcc.last4 = cleanLast4;
-          targetAcc = unnamedAcc;
+        const emptyShell = (targetBank.accounts || []).find((a) => !a.last4 && a.balance === 0 && a.name === "الحساب الرئيسي");
+        if (emptyShell) {
+          emptyShell.last4 = cleanLast4;
+          emptyShell.name = `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`;
+          targetAcc = emptyShell;
         } else {
           targetAcc = {
             id: uid(),
-            name: `حساب *${cleanLast4}`,
+            name: `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`,
             last4: cleanLast4,
             balance: 0,
             smsBalance: null,
@@ -577,9 +686,9 @@
       }
     }
 
-    let accountLast4 = "";
-    const accMatches = [...textWithoutBalance.matchAll(/(?:حساب|بطاقة(?:\s*فيزا|\s*مدى)?|مدى|فيزا|ماستر|card|acc|account|ending|\*)\s*(?:رقم|تنتهي\s*بـ?)?\s*[:\-]?\s*[*#xX\-]*(\d{4})\b/gi)];
-    if (accMatches.length > 0) accountLast4 = accMatches[0][1];
+    const detectedLast4List = extractAccountLast4List(textWithoutBalance);
+    const accountLast4 = detectedLast4List[0] || "";
+    const isCardCue = /(?:بطاقة|فيزا|مدى|ماستر|apple pay|card|visa|mada|mastercard)/i.test(textWithoutBalance);
 
     let txDate = fallbackTimestamp ? new Date(fallbackTimestamp) : new Date();
     if (isNaN(txDate.getTime())) txDate = new Date();
@@ -635,7 +744,7 @@
     const matchesTwoOwnAccounts = allFlat.filter((item) => item.acc.last4 && clean.includes(item.acc.last4)).length >= 2;
     if (isExplicitInternal || matchesTwoOwnAccounts) type = "transfer";
 
-    const discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString());
+    const discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), isCardCue);
     const resolvedBankName = discovered ? discovered.bank.name : bank;
 
     const normMerch = normalizeKey(merchant);
@@ -713,11 +822,11 @@
     };
   }
 
-  function applyBalanceEffect(tx, dir = 1) {
+function applyBalanceEffect(tx, dir = 1) {
     if (tx.type === "transfer") return;
     const delta = (tx.type === "income" ? tx.amount : -tx.amount) * dir;
     const found = findAccountById(tx.accountId);
-    if (found && (found.acc.balance !== 0 || state.unallocatedBalance === 0)) {
+    if (found) {
       found.acc.balance = +(found.acc.balance + delta).toFixed(2);
     } else {
       state.unallocatedBalance = +(state.unallocatedBalance + delta).toFixed(2);
@@ -1020,7 +1129,14 @@
     if (f.unpaidCommitments > 0) hintParts.push(`محجوز للالتزامات: ${fmt(f.unpaidCommitments)} ر.س`);
     if (f.upcomingRecurringIncome > 0) hintParts.push(`دخل ثابت قادم: +${fmt(f.upcomingRecurringIncome)} ر.س`);
     $("commitments-reserved-hint").textContent = hintParts.join(" • ");
-
+const flatAccs = getAllFlatAccounts();
+    $("banks-collapsed-count").textContent = `${flatAccs.length} حساب`;
+    $("banks-collapsed-summary").textContent = state.banks.length === 0
+      ? `الرصيد المتوفر ${fmt(f.totalBalance)} ر.س • اضغط للإدارة`
+      : `${state.banks.length} بنك • الإجمالي ${fmt(f.totalBalance)} ر.س`;
+    $("banks-expanded-panel").classList.toggle("hidden", !banksExpanded);
+    $("banks-chevron").classList.toggle("open", banksExpanded);
+    $("btn-toggle-banks").setAttribute("aria-expanded", String(banksExpanded));
     const banksContainer = $("banks-accounts-list");
     let html = "";
 
@@ -2030,7 +2146,16 @@
     };
     $("btn-sync-inbox").onclick = () => syncFromNetlifyInbox(false);
     $("btn-quick-lock").onclick = () => showLockScreen("unlock");
+// فتح وطي قسم بنوكي وحساباتي في الرئيسية
+    $("btn-toggle-banks").onclick = () => {
+      banksExpanded = !banksExpanded;
+      $("banks-expanded-panel").classList.toggle("hidden", !banksExpanded);
+      $("banks-chevron").classList.toggle("open", banksExpanded);
+      $("btn-toggle-banks").setAttribute("aria-expanded", String(banksExpanded));
+    };
 
+    // زر الاستعادة السريعة من أول شاشة عند مسح المتصفح
+    $("ob-restore-btn").onclick = () => $("import-file-input").click();
     // إضافة بنك يدوي وحسابات فرعية متعددة
     $("btn-open-add-bank").onclick = openAddBankModal;
     $("quick-bank-picks").querySelectorAll("[data-pick-bank]").forEach((btn) => {
@@ -2291,10 +2416,36 @@
       }
     };
 
-    // النسخ الاحتياطي المشفر AES-256
+    // حفظ ملف الاستعادة التلقائية (مرة واحدة فقط)
+    $("btn-save-recovery-file").onclick = async () => {
+      await autoSyncEncryptedVault(true);
+      const recoveryPkg = JSON.stringify({
+        app: "Mizan",
+        kind: "auto-recovery-key",
+        v: 1,
+        secretKey: state.secretKey,
+        vaultKey: state.vaultKey,
+        createdAt: new Date().toISOString()
+      }, null, 2);
+      const blob = new Blob([recoveryPkg], { type: "application/json" });
+      const fileName = "mizan-recovery-key.mizan";
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [new File([blob], fileName, { type: "application/json" })] })) {
+          await navigator.share({ files: [new File([blob], fileName, { type: "application/json" })], title: "ملف استعادة ميزان التلقائي" });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = fileName; a.click();
+          URL.revokeObjectURL(url);
+        }
+        showToast("تم حفظ ملف الاستعادة — بياناتك ستتحدث تلقائياً بعد كل عملية");
+      } catch {}
+    };
+
+    // النسخ الاحتياطي المشفر والاستعادة الذكية
     $("btn-export-enc").onclick = () => {
       pendingBackupAction = "export";
-      $("backup-modal-title").textContent = "تصدير نسخة مشفّرة (AES-256)";
+      $("backup-modal-title").textContent = "تصدير نسخة كاملة مشفّرة (AES-256)";
       $("backup-modal-desc").textContent = "اختر كلمة مرور لتشفير ملفك. احفظه في Google Drive أو iCloud Drive، ولا أحد يستطيع قراءته بدونها.";
       $("backup-password").value = "";
       openModal("modal-backup");
@@ -2305,8 +2456,32 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        pendingImportFileText = String(reader.result || "");
+      reader.onload = async () => {
+        const rawText = String(reader.result || "");
+        try {
+          const parsed = JSON.parse(rawText);
+          // استعادة فورية من ملف الاستعادة التلقائية بدون كلمة مرور
+          if (parsed && parsed.app === "Mizan" && parsed.kind === "auto-recovery-key" && parsed.secretKey && parsed.vaultKey) {
+            showToast("جاري استرجاع وفك تشفير أحدث نسخة لك...");
+            const res = await fetch("/.netlify/functions/sms-inbox?vault=1", {
+              method: "GET",
+              headers: { "x-mizan-key": parsed.secretKey }
+            });
+            const data = await res.json();
+            if (!data.ok || !data.vault) {
+              return showToast("لا توجد نسخة تلقائية محفوظة لهذا الملف بعد");
+            }
+            const restored = await decryptWithVaultKey(data.vault, parsed.vaultKey);
+            state = { ...defaultState(), ...restored, secretKey: parsed.secretKey, vaultKey: parsed.vaultKey, onboarded: true };
+            saveState();
+            renderAll();
+            showToast("تم استرجاع جميع بياناتك حتى آخر عملية بنجاح");
+            return;
+          }
+        } catch {}
+
+        // نسخة كاملة محمية بكلمة مرور
+        pendingImportFileText = rawText;
         pendingBackupAction = "import";
         $("backup-modal-title").textContent = "فك تشفير واستعادة النسخة";
         $("backup-modal-desc").textContent = "أدخل كلمة المرور التي استخدمتها عند التصدير.";
@@ -2366,7 +2541,15 @@
       }
     });
   }
-
+// طلب تخزين دائم من النظام + استرجاع تلقائي من IndexedDB لو فرغ localStorage
+    try { navigator.storage?.persist?.(); } catch {}
+    if (!localStorage.getItem(CONFIG.STORAGE_KEY)) {
+      const idbRaw = await idbLoadState();
+      if (idbRaw) {
+        localStorage.setItem(CONFIG.STORAGE_KEY, idbRaw);
+        state = loadState();
+      }
+    }
   // ---------------- الإقلاع ----------------
   async function init() {
     buildAppleTouchIcon();

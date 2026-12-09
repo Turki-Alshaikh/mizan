@@ -267,6 +267,7 @@ export default async (req) => {
   const inboxKey = hashKey("inbox", secretKey);
   const pushKey = hashKey("push", secretKey);
   const budgetKey = hashKey("budget", secretKey);
+  const vaultKey = hashKey("vault", secretKey);
 
   try {
     if (req.method === "POST") {
@@ -312,6 +313,14 @@ export default async (req) => {
           tag: `mizan-test-${Date.now()}`
         }]);
         return jsonResponse({ ok: true, pushSent: sent });
+      }
+      // 3.5) حفظ النسخة الاحتياطية المشفّرة تلقائياً بعد كل عملية (Zero-Knowledge)
+      if (parsedBody && parsedBody.action === "save-vault" && parsedBody.vault) {
+        await store.setJSON(vaultKey, {
+          vault: parsedBody.vault,
+          updatedAt: new Date().toISOString()
+        });
+        return jsonResponse({ ok: true, saved: true });
       }
 
       // 4) استقبال إشعار / رسالة SMS جديدة من اختصار الآيفون
@@ -376,8 +385,16 @@ export default async (req) => {
       });
     }
 
-    // سحب الرسائل وحذفها فوراً من السيرفر
+    // سحب الرسائل أو استرجاع الخزنة المشفّرة
     if (req.method === "GET") {
+      if (url.searchParams.get("vault") === "1") {
+        const saved = await store.get(vaultKey, { type: "json" });
+        return jsonResponse({
+          ok: true,
+          vault: saved ? saved.vault : null,
+          updatedAt: saved ? saved.updatedAt : null
+        });
+      }
       const existing = await store.get(inboxKey, { type: "json" });
       const items = Array.isArray(existing) ? existing : [];
       if (items.length > 0) {

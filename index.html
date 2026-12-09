@@ -255,7 +255,18 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       font-size: 13px; font-weight: 600;
     }
-
+.banks-toggle-card {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 14px 15px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: right;
+    }
+    .banks-toggle-card:hover { border-color: var(--border-strong); }
+    .banks-chevron {
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-2); transition: transform 0.22s ease;
+    }
+    .banks-chevron.open { transform: rotate(180deg); color: var(--brand); }
     /* Banks & Multi-Accounts Cards */
     .banks-stack { display: flex; flex-direction: column; gap: 10px; }
     .bank-card {
@@ -498,6 +509,9 @@
           <div><b>4.</b> افتح أيقونة <b>ميزان</b> من شاشتك وستنتقل تلقائياً للخطوة التالية.</div>
           <div id="ob-pwa-status" class="badge badge-info" style="margin-top:12px;"></div>
         </div>
+        <button type="button" id="ob-restore-btn" class="btn-secondary" style="margin-top:12px;border-color:var(--border-strong);color:var(--brand);font-weight:700;">
+          لدي ملف استعادة سابق — استرجاع بياناتي الآن
+        </button>
       </div>
 
       <!-- الخطوة 2: إضافة وربط اختصار الآيفون بزر واحد + تنبيه تفعيل Automation -->
@@ -697,16 +711,37 @@
         <div id="pending-review-list"></div>
       </div>
 
-      <!-- قسم البنوك والحسابات المتعددة -->
-      <div class="section-title">
-        <span>بنوكي وحساباتي</span>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-ghost" id="btn-open-allocate" title="ضبط الرصيد غير الموزّع">توزيع الرصيد</button>
-          <button class="btn-ghost" id="btn-open-add-bank">+ إضافة بنك</button>
+      <!-- قسم البنوك والحسابات المتعددة (مطوي تلقائياً ويُفتح بالضغط) -->
+      <div style="margin-top:16px;">
+        <button type="button" class="banks-toggle-card" id="btn-toggle-banks" aria-expanded="false">
+          <div class="bank-title-group">
+            <div class="bank-badge-ico">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:15px;">بنوكي وحساباتي</div>
+              <div id="banks-collapsed-summary" style="font-size:12px;color:var(--text-2);margin-top:2px;">اضغط لعرض التفاصيل</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge badge-brand num" id="banks-collapsed-count">0 حساب</span>
+            <span class="banks-chevron" id="banks-chevron">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </div>
+        </button>
+
+        <div id="banks-expanded-panel" class="hidden" style="margin-top:10px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <div id="commitments-reserved-hint" style="font-size:12px;color:var(--text-2);"></div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-ghost" id="btn-open-allocate" title="ضبط الرصيد غير الموزّع">توزيع الرصيد</button>
+              <button type="button" class="btn-ghost" id="btn-open-add-bank">+ إضافة بنك</button>
+            </div>
+          </div>
+          <div class="banks-stack" id="banks-accounts-list"></div>
         </div>
       </div>
-      <div id="commitments-reserved-hint" style="font-size:12px;color:var(--text-2);margin:-4px 2px 8px;"></div>
-      <div class="banks-stack" id="banks-accounts-list"></div>
 
       <!-- سجل العمليات -->
       <div class="section-title">
@@ -884,14 +919,23 @@
           <button class="btn-ghost" id="btn-toggle-pin">تعيين رمز</button>
         </div>
         <div class="divider"></div>
-        <p style="font-size:12px;color:var(--text-2);margin:0 0 12px;line-height:1.7;">
-          تُشفّر بياناتك على جهازك بتشفير <b>AES-256-GCM</b> بكلمة مرور لا يعرفها غيرك (حتى صاحب الموقع لا يستطيع قراءتها). يمكنك حفظ الملف مباشرة في <b>Google Drive</b> أو <b>iCloud Drive</b>.
-        </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <button class="btn-secondary" id="btn-export-enc">تصدير مشفّر</button>
-          <button class="btn-secondary" id="btn-import-enc">استعادة مشفّرة</button>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13.5px;">الحفظ التلقائي المشفّر بعد كل عملية</div>
+            <div style="font-size:11.5px;color:var(--brand);" id="autosave-status-text">مفعّل — يُحدّث تلقائياً بعد كل عملية</div>
+          </div>
+          <span class="badge badge-brand">تلقائي</span>
         </div>
-        <input type="file" id="import-file-input" accept=".mizan,.json,.enc" class="hidden" />
+        <p style="font-size:12px;color:var(--text-2);margin:0 0 12px;line-height:1.7;">
+          تُشفّر بياناتك على جهازك بتشفير <b>AES-256-GCM</b> وتُحفظ تلقائياً بعد كل عملية بدون أي تحميل متكرر (ولا يستطيع أحد قراءتها). احفظ <b>ملف الاستعادة لمرة واحدة فقط</b> في الملفات، ولو مسحت المتصفح ارفعه لتستعيد كل شيء حتى آخر عملية.
+        </p>
+        <button type="button" class="btn-primary" id="btn-save-recovery-file" style="margin-bottom:10px;padding:13px;font-size:13.5px;">
+          حفظ ملف الاستعادة التلقائية (مرة واحدة فقط)
+        </button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn-secondary" id="btn-export-enc">تصدير نسخة كاملة</button>
+          <button class="btn-secondary" id="btn-import-enc">استعادة من ملف</button>
+        </div>
       </div>
 
       <div class="card" style="margin-bottom:16px;">
@@ -1162,7 +1206,7 @@
       <button class="btn-primary" id="btn-confirm-backup">متابعة</button>
     </div>
   </div>
-
+<input type="file" id="import-file-input" accept=".mizan,.json,.enc" style="position:fixed;left:-9999px;opacity:0;pointer-events:none;" />
   <script src="/app.js"></script>
 </body>
 </html>
