@@ -1,4 +1,4 @@
-const CACHE_NAME = "mizan-pwa-v7";
+const CACHE_NAME = "mizan-pwa-v8";
 const STATIC_ASSETS = ["/", "/index.html", "/app.js", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
