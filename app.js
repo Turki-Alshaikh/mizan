@@ -3,7 +3,7 @@
 
   const CONFIG = {
     SHORTCUT_NAME: "الربط التلقائي - ميزان", // يجب أن يطابق اسم الاختصار على الآيفون بالضبط
-    SHORTCUT_ICLOUD_URL: "", // ضع رابط iCloud للاختصار هنا بعد مشاركته
+    SHORTCUT_ICLOUD_URL: "https://www.icloud.com/shortcuts/bdb3e6e29b7149078153d6583806007a", // ضع رابط iCloud للاختصار هنا بعد مشاركته
     STORAGE_KEY: "mizan_state_v2"
   };
 
