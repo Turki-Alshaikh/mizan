@@ -22,6 +22,8 @@
     gem: `<polygon points="6 3 18 3 22 9 12 22 2 9"/><polyline points="2 9 22 9"/><polyline points="12 22 8 9 6 3"/><polyline points="12 22 16 9 18 3"/>`,
     briefcase: `<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>`,
     bank: `<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>`,
+    building: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/>`,
+    trendingUp: `<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>`,
     wallet: `<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>`,
     tag: `<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>`,
     dumbbell: `<path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>`,
@@ -30,7 +32,6 @@
     sparkles: `<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>`,
     sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`,
     moon: `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`,
-    plus: `<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>`,
     edit: `<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>`,
     trash: `<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>`,
     card: `<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/>`
@@ -41,7 +42,7 @@
     return `<span class="ico-inline" aria-hidden="true"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
   }
 
-  const PICKABLE_ICONS = ["utensils", "coffee", "cart", "fuel", "heart", "receipt", "bag", "health", "plane", "dumbbell", "gift", "laptop", "gem", "briefcase", "wallet", "sparkles", "card", "tag"];
+  const PICKABLE_ICONS = ["utensils", "coffee", "cart", "fuel", "heart", "receipt", "bag", "health", "plane", "dumbbell", "gift", "laptop", "gem", "briefcase", "building", "wallet", "sparkles", "card"];
 
   const BASE_EXPENSE_CATEGORIES = [
     { id: "restaurants", label: "المطاعم", icon: "utensils", keywords: ["مطعم", "شاورما", "برجر", "بيك", "البيك", "ماك", "هرفي", "كنتاكي", "بيتزا", "مندي", "مضغوط", "بخاري", "كودو", "هنجرستيشن", "جاهز", "كيتا", "تويو", "hungerstation", "jahez", "keeta", "mcdonald", "kfc", "burger", "pizza", "restaurant", "shawarma", "albaik"] },
@@ -59,7 +60,7 @@
   const BASE_INCOME_CATEGORIES = [
     { id: "salla_profit", label: "أرباح متجر / سلة", icon: "gem", keywords: ["سلة", "salla", "مفاتيحي", "mfatihy", "تسوية", "مبيعات", "متجر", "paytabs", "moyasar", "tap"] },
     { id: "client_payment", label: "مستحقات عملاء", icon: "briefcase", keywords: ["عميل", "فاتورة", "مشروع", "تصميم", "برمجة", "عمل حر", "freelance", "client"] },
-    { id: "salary_in", label: "راتب شهري", icon: "bank", keywords: ["راتب", "salary", "payroll"] },
+    { id: "salary_in", label: "راتب ودخل ثابت", icon: "building", keywords: ["راتب", "إيجار", "ايجار", "salary", "payroll", "rent"] },
     { id: "other_inc", label: "دخل آخر", icon: "wallet", keywords: [] }
   ];
 
@@ -102,7 +103,7 @@
       banks: [], // [{ id, name, accounts: [{ id, name, last4, balance, smsBalance, smsBalanceAt }] }]
       customCategories: [], // [{ id, label, type: "expense"|"income", icon, keywords: [] }]
       transactions: [],
-      commitments: [],
+      commitments: [], // [{ id, kind: "expense"|"income", title, amount, day, paidMonths: [], receivedMonths: [], depositAccountId }]
       learnedRules: {}
     };
   }
@@ -112,12 +113,14 @@
   let currentTxFilter = "all";
   let currentCatFilter = "all";
   let currentCatPeriod = "month";
+  let currentCommFilter = "all";
+  let modalCommKind = "expense"; // expense | income
   let obStep = 1;
+  let obTempExtraIncomes = [];
   let pinBuffer = "";
   let pinMode = "unlock";
   let pendingBackupAction = null;
   let pendingImportFileText = "";
-  let parsedBulkMessages = [];
   let selectedNewCatIcon = "sparkles";
   let swReg = null;
 
@@ -134,7 +137,6 @@
 
   function loadState() {
     try {
-      // ترحيل تلقائي من الإصدارات السابقة v2/v1 دون فقدان أي بيانات
       const raw = localStorage.getItem(CONFIG.STORAGE_KEY) || localStorage.getItem("mizan_state_v2");
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
@@ -144,9 +146,7 @@
         const grouped = new Map();
         parsed.accounts.forEach((acc) => {
           const bName = acc.name || "حسابي البنكي";
-          if (!grouped.has(bName)) {
-            grouped.set(bName, { id: uid(), name: bName, accounts: [] });
-          }
+          if (!grouped.has(bName)) grouped.set(bName, { id: uid(), name: bName, accounts: [] });
           grouped.get(bName).accounts.push({
             id: acc.id || uid(),
             name: acc.last4 ? `حساب *${acc.last4}` : "الحساب الرئيسي",
@@ -345,7 +345,7 @@
     return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
   }
 
-  // ---------------- نظام الإشعارات (iOS PWA + Web Push) ----------------
+  // ---------------- نظام الإشعارات ----------------
   async function enableNotifications() {
     if (!("Notification" in window)) {
       showToast("لتفعيل الإشعارات على الآيفون، أضف التطبيق للشاشة الرئيسية أولاً");
@@ -458,7 +458,7 @@
     }
   }
 
-  // ---------------- اكتشاف البنوك والحسابات تلقائياً من SMS (مع الحفاظ على اليدوي) ----------------
+  // ---------------- اكتشاف البنوك والحسابات تلقائياً من SMS ----------------
   function autoDiscoverBankAndAccount(bankName, last4, smsBalance = null, txDateIso = null) {
     const cleanBank = (bankName || "").trim();
     const cleanLast4 = (last4 || "").trim();
@@ -467,7 +467,6 @@
     let targetBank = null;
     let targetAcc = null;
 
-    // 1) البحث أولاً بالرقم الأخير (last4) عبر جميع البنوك والحسابات
     if (cleanLast4) {
       for (const b of state.banks) {
         const found = (b.accounts || []).find((a) => a.last4 === cleanLast4);
@@ -479,7 +478,6 @@
       }
     }
 
-    // 2) البحث عن البنك بالاسم
     if (!targetBank && cleanBank && cleanBank !== "بنك غير محدد") {
       targetBank = state.banks.find((b) =>
         normalizeKey(b.name) === normalizeKey(cleanBank) ||
@@ -488,7 +486,6 @@
       );
     }
 
-    // 3) إنشاء البنك تلقائياً إن لم يكن موجوداً
     if (!targetBank) {
       targetBank = {
         id: uid(),
@@ -498,10 +495,8 @@
       state.banks.push(targetBank);
     }
 
-    // 4) تحديد أو إنشاء الحساب الفرعي داخل البنك
     if (!targetAcc) {
       if (cleanLast4) {
-        // لو كان بالبنك حساب رئيسي بدون رقم، نربط الرقم به، وإلا ننشئ حساباً جديداً داخل نفس البنك
         const unnamedAcc = (targetBank.accounts || []).find((a) => !a.last4 && a.name === "الحساب الرئيسي");
         if (unnamedAcc) {
           unnamedAcc.last4 = cleanLast4;
@@ -533,7 +528,6 @@
       }
     }
 
-    // تحديث آخر رصيد مذكور في الرسالة
     if (targetAcc && smsBalance !== null && !isNaN(smsBalance)) {
       const ts = txDateIso ? new Date(txDateIso).getTime() : Date.now();
       const prevTs = targetAcc.smsBalanceAt ? new Date(targetAcc.smsBalanceAt).getTime() : 0;
@@ -561,7 +555,6 @@
     }
     if (!bank) bank = sender.trim() || "بنك غير محدد";
 
-    // فصل الرصيد المتاح حتى لا يختلط مع مبلغ العملية
     let smsBalance = null;
     let textWithoutBalance = clean;
     const balMatch = clean.match(/(?:الرصيد(?:\s*المتاح|\s*الحالي)?|رصيد(?:\s*المحفظة)?|balance|avail\.?\s*bal)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i);
@@ -570,7 +563,6 @@
       textWithoutBalance = clean.replace(balMatch[0], " ");
     }
 
-    // استخراج مبلغ العملية
     let amount = 0;
     const amountPatterns = [
       /(?:مبلغ|بمبلغ|قيمة|amount|sar|sr)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
@@ -585,12 +577,10 @@
       }
     }
 
-    // استخراج آخر 4 أرقام للحساب أو البطاقة
     let accountLast4 = "";
     const accMatches = [...textWithoutBalance.matchAll(/(?:حساب|بطاقة(?:\s*فيزا|\s*مدى)?|مدى|فيزا|ماستر|card|acc|account|ending|\*)\s*(?:رقم|تنتهي\s*بـ?)?\s*[:\-]?\s*[*#xX\-]*(\d{4})\b/gi)];
     if (accMatches.length > 0) accountLast4 = accMatches[0][1];
 
-    // التاريخ والوقت الفعلي
     let txDate = fallbackTimestamp ? new Date(fallbackTimestamp) : new Date();
     if (isNaN(txDate.getTime())) txDate = new Date();
     const dateMatch = textWithoutBalance.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/)
@@ -611,7 +601,6 @@
       if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) txDate.setHours(hh, mm, 0, 0);
     }
 
-    // اسم المحل أو الجهة
     let merchant = "";
     const merchPatterns = [
       /(?:لدى|لـ|متجر|التاجر|merchant|at|pos)\s*[:\-]?\s*([^\n،,;|]{2,38})/i,
@@ -634,7 +623,6 @@
     }
     if (!merchant) merchant = bank;
 
-    // نوع العملية + كشف التحويلات الداخلية
     const isIncomeCue = /(?:حوالة واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
     const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة صادرة|نقاط البيع|مدى|apple pay|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
 
@@ -650,7 +638,6 @@
     const discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString());
     const resolvedBankName = discovered ? discovered.bank.name : bank;
 
-    // فحص ذاكرة التعلّم الذاتي أولاً
     const normMerch = normalizeKey(merchant);
     let category = type === "income" ? "other_inc" : (type === "transfer" ? "transfer" : "other_exp");
     let needsReview = false;
@@ -687,7 +674,6 @@
       else { category = "other_exp"; needsReview = true; }
     }
 
-    // كشف التحويل الداخلي الذكي بين رسالتين (مبلغ مطابق ومتعاكس خلال 30 دقيقة بين حسابين مختلفين)
     let matchedTwinId = null;
     if (type !== "transfer" && amount > 0) {
       const oppType = type === "income" ? "expense" : "income";
@@ -806,87 +792,7 @@
     showToast(remember ? "تم التصنيف وحفظه تلقائياً للمرات القادمة" : "تم تحديث العملية");
   }
 
-  // ---------------- استيراد ملفات رسائل البنوك ----------------
-  function parseCsvRows(text) {
-    const rows = [];
-    let row = [];
-    let field = "";
-    let inQuotes = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inQuotes) {
-        if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
-        else if (ch === '"') inQuotes = false;
-        else field += ch;
-      } else {
-        if (ch === '"') inQuotes = true;
-        else if (ch === ",") { row.push(field); field = ""; }
-        else if (ch === "\n" || ch === "\r") {
-          if (ch === "\r" && text[i + 1] === "\n") i++;
-          row.push(field);
-          if (row.some((c) => c.trim())) rows.push(row);
-          row = []; field = "";
-        } else field += ch;
-      }
-    }
-    if (field || row.length) { row.push(field); rows.push(row); }
-    return rows;
-  }
-
-  function extractMessagesFromFile(fileName, content) {
-    const ext = (fileName.split(".").pop() || "").toLowerCase();
-    const list = [];
-
-    if (ext === "json" || content.trim().startsWith("[") || content.trim().startsWith("{")) {
-      try {
-        const parsed = JSON.parse(content);
-        const arr = Array.isArray(parsed) ? parsed : (parsed.messages || parsed.items || parsed.sms || []);
-        arr.forEach((item) => {
-          if (typeof item === "string") {
-            if (item.trim()) list.push({ text: item.trim(), sender: "", timestamp: null });
-          } else if (item && typeof item === "object") {
-            const text = item.text || item.body || item.message || item.content || "";
-            const sender = item.sender || item.address || item.from || item.bank || "";
-            const ts = item.timestamp || item.date || item.time || null;
-            if (String(text).trim()) list.push({ text: String(text).trim(), sender: String(sender), timestamp: ts });
-          }
-        });
-        return list;
-      } catch {}
-    }
-
-    if (ext === "csv") {
-      const rows = parseCsvRows(content);
-      if (rows.length > 1) {
-        const headers = rows[0].map((h) => h.trim().toLowerCase());
-        const textIdx = headers.findIndex((h) => ["text", "message", "body", "content", "الرسالة", "النص"].some((k) => h.includes(k)));
-        const senderIdx = headers.findIndex((h) => ["sender", "from", "address", "contact", "bank", "المرسل"].some((k) => h.includes(k)));
-        const dateIdx = headers.findIndex((h) => ["date", "time", "timestamp", "التاريخ"].some((k) => h.includes(k)));
-        const fallbackTextIdx = textIdx >= 0 ? textIdx : rows[0].length - 1;
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const text = (r[fallbackTextIdx] || "").trim();
-          if (!text) continue;
-          list.push({
-            text,
-            sender: senderIdx >= 0 ? (r[senderIdx] || "").trim() : "",
-            timestamp: dateIdx >= 0 ? (r[dateIdx] || "").trim() : null
-          });
-        }
-        return list;
-      }
-    }
-
-    const chunks = content.includes("\n\n") ? content.split(/\n\s*\n+/) : content.split(/\n---+|\r?\n/);
-    chunks.forEach((c) => {
-      const t = c.trim();
-      if (t.length >= 10) list.push({ text: t, sender: "", timestamp: null });
-    });
-    return list;
-  }
-
-  // ---------------- الحسابات المالية ----------------
+  // ---------------- الحسابات المالية (شاملة الالتزامات + الدخل الشهري الثابت) ----------------
   function computeFinancials() {
     const now = new Date();
     const mk = currentMonthKey();
@@ -894,9 +800,17 @@
     const allocatedSum = getAllFlatAccounts().reduce((s, item) => s + (Number(item.acc.balance) || 0), 0);
     const totalBalance = +(allocatedSum + (Number(state.unallocatedBalance) || 0)).toFixed(2);
 
-    const totalCommitments = state.commitments.reduce((s, c) => s + (Number(c.amount) || 0), 0);
-    const unpaidCommitments = state.commitments
+    const expenseCommitments = state.commitments.filter((c) => (c.kind || "expense") === "expense");
+    const incomeCommitments = state.commitments.filter((c) => c.kind === "income");
+
+    const totalCommitments = expenseCommitments.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+    const unpaidCommitments = expenseCommitments
       .filter((c) => !(c.paidMonths || []).includes(mk))
+      .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+    const totalRecurringIncome = incomeCommitments.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+    const upcomingRecurringIncome = incomeCommitments
+      .filter((c) => !(c.receivedMonths || []).includes(mk))
       .reduce((s, c) => s + (Number(c.amount) || 0), 0);
 
     let daysLeft = 1;
@@ -932,8 +846,10 @@
 
     const dayOfMonth = Math.max(1, now.getDate());
     const avgDailySpend = monthExpense > 0 ? (monthExpense / dayOfMonth) : 0;
-    const projectedBalanceAtNextMonth = spendablePool - avgDailySpend * Math.max(0, daysLeft - 1);
-    const runwayDays = avgDailySpend > 0 ? Math.floor(spendablePool / avgDailySpend) : Infinity;
+    // نضيف الدخل الشهري الثابت القادم هذا الشهر (مثل إيجار شقة لم يُستلم بعد) لتوقع الوصول للشهر الجديد بدقة
+    const effectivePoolForForecast = spendablePool + upcomingRecurringIncome;
+    const projectedBalanceAtNextMonth = effectivePoolForForecast - avgDailySpend * Math.max(0, daysLeft - 1);
+    const runwayDays = avgDailySpend > 0 ? Math.floor(effectivePoolForForecast / avgDailySpend) : Infinity;
 
     return {
       totalBalance,
@@ -941,6 +857,8 @@
       unallocatedBalance: Number(state.unallocatedBalance) || 0,
       totalCommitments,
       unpaidCommitments,
+      totalRecurringIncome,
+      upcomingRecurringIncome,
       spendablePool,
       daysLeft,
       nextCycleLabel,
@@ -1087,20 +1005,21 @@
     pBar.style.background = f.remainingToday < 0 ? "#FCA5A5" : "#FFFFFF";
 
     const banner = $("runway-banner");
-    if (f.totalBalance <= 0) {
+    if (f.totalBalance <= 0 && f.upcomingRecurringIncome <= 0) {
       banner.innerHTML = `<span>أضف بنوكك وحساباتك أو اضبط الرصيد المتوفر ليحسب التطبيق حدك اليومي</span>`;
     } else if (f.avgDailySpend === 0) {
-      banner.innerHTML = `<span>المتاح للصرف بعد الالتزامات <b class="num">${fmt(f.spendablePool)}</b> ر.س</span><span class="badge badge-brand">آمن 100%</span>`;
+      const extraHint = f.upcomingRecurringIncome > 0 ? ` (+${fmt(f.upcomingRecurringIncome)} دخل ثابت قادم)` : "";
+      banner.innerHTML = `<span>المتاح للصرف <b class="num">${fmt(f.spendablePool)}</b> ر.س${extraHint}</span><span class="badge badge-brand">آمن 100%</span>`;
     } else if (f.projectedBalanceAtNextMonth >= 0) {
       banner.innerHTML = `<span>بمعدلك الحالي تصل لـ ${esc(f.nextCycleLabel)} بفائض <b class="num">${fmt(f.projectedBalanceAtNextMonth)}</b> ر.س</span><span class="badge badge-brand">ممتاز</span>`;
     } else {
       banner.innerHTML = `<span>بمعدلك الحالي المبلغ يكفيك <b>${f.runwayDays} يوم</b> فقط (متبقي ${f.daysLeft} يوم)</span><span class="badge badge-danger">تنبيه</span>`;
     }
 
-    // البنوك والحسابات المتعددة
-    $("commitments-reserved-hint").textContent = f.unpaidCommitments > 0
-      ? `محجوز للالتزامات الشهرية: ${fmt(f.unpaidCommitments)} ر.س`
-      : "";
+    const hintParts = [];
+    if (f.unpaidCommitments > 0) hintParts.push(`محجوز للالتزامات: ${fmt(f.unpaidCommitments)} ر.س`);
+    if (f.upcomingRecurringIncome > 0) hintParts.push(`دخل ثابت قادم: +${fmt(f.upcomingRecurringIncome)} ر.س`);
+    $("commitments-reserved-hint").textContent = hintParts.join(" • ");
 
     const banksContainer = $("banks-accounts-list");
     let html = "";
@@ -1258,7 +1177,7 @@
     }
   }
 
-  // ---------------- تبويب الفئات (جديد بالكامل) ----------------
+  // ---------------- تبويب الفئات ----------------
   function renderCategories() {
     const now = new Date();
     const scopedTxs = currentCatPeriod === "month"
@@ -1411,12 +1330,12 @@
         <b class="num" style="color:var(--warn);">-${fmt(f.unpaidCommitments)} ر.س</b>
       </div>
       <div class="row-between" style="margin-bottom:10px;font-size:13px;">
-        <span style="color:var(--text-2);">متوسط صرفك اليومي الفعلي</span>
-        <b class="num">${fmt(f.avgDailySpend)} ر.س / يوم</b>
+        <span style="color:var(--text-2);">دخل شهري ثابت قادم هذا الشهر</span>
+        <b class="num" style="color:var(--brand);">+${fmt(f.upcomingRecurringIncome)} ر.س</b>
       </div>
       <div class="row-between" style="margin-bottom:10px;font-size:13px;">
-        <span style="color:var(--text-2);">الحد اليومي الآمن لـ ${f.daysLeft} يوم متبقية</span>
-        <b class="num" style="color:var(--brand);">${fmt(f.dailyLimit)} ر.س / يوم</b>
+        <span style="color:var(--text-2);">متوسط صرفك اليومي الفعلي</span>
+        <b class="num">${fmt(f.avgDailySpend)} ر.س / يوم</b>
       </div>
       <div class="divider"></div>
       <div class="row-between" style="font-size:14px;font-weight:700;">
@@ -1449,43 +1368,74 @@
         `).join("");
   }
 
+  // ---------------- تبويب الالتزامات والدخل الشهري الثابت ----------------
   function renderCommitments() {
     const mk = currentMonthKey();
     const today = new Date().getDate();
-    const total = state.commitments.reduce((s, c) => s + Number(c.amount || 0), 0);
-    const unpaid = state.commitments.filter((c) => !(c.paidMonths || []).includes(mk)).reduce((s, c) => s + Number(c.amount || 0), 0);
+    const f = computeFinancials();
 
-    $("comm-count-badge").textContent = `${state.commitments.length} التزام`;
-    $("comm-total-val").textContent = fmt(total);
-    $("comm-unpaid-val").textContent = fmt(unpaid);
+    $("comm-count-badge").textContent = `${state.commitments.length} بند`;
+    $("comm-total-val").textContent = fmt(f.totalCommitments);
+    $("comm-unpaid-val").textContent = fmt(f.unpaidCommitments);
+    $("comm-inc-total-val").textContent = fmt(f.totalRecurringIncome);
+    $("comm-inc-upcoming-val").textContent = fmt(f.upcomingRecurringIncome);
 
     const list = $("commitments-list");
-    if (state.commitments.length === 0) {
-      list.innerHTML = `<div class="empty-box">لم تضف التزاماتك الشهرية بعد.<br/>أضف الإيجار أو الفواتير أو الاشتراكات ليحجزها التطبيق تلقائياً قبل حساب حدك اليومي.</div>`;
+    const visibleItems = state.commitments.filter((c) => {
+      const k = c.kind || "expense";
+      return currentCommFilter === "all" || k === currentCommFilter;
+    });
+
+    if (visibleItems.length === 0) {
+      list.innerHTML = `<div class="empty-box">لا توجد بنود مسجلة هنا بعد.<br/>أضف <b>التزاماً شهرياً</b> (مثل الإيجار أو الفواتير) أو <b>دخلاً شهرياً ثابتاً</b> (مثل إيجار شقة تستلمه بتاريخ معين).</div>`;
       return;
     }
 
-    const sorted = [...state.commitments].sort((a, b) => a.day - b.day);
+    const sorted = [...visibleItems].sort((a, b) => a.day - b.day);
     list.innerHTML = sorted.map((c) => {
-      const paid = (c.paidMonths || []).includes(mk);
+      const isInc = c.kind === "income";
+      const done = isInc ? (c.receivedMonths || []).includes(mk) : (c.paidMonths || []).includes(mk);
       const diff = c.day - today;
-      let dueBadge = "";
-      if (paid) dueBadge = `<span class="badge badge-brand">تم السداد</span>`;
-      else if (diff === 0) dueBadge = `<span class="badge badge-danger">مستحق اليوم</span>`;
-      else if (diff > 0) dueBadge = `<span class="badge badge-info">بعد ${diff} يوم (يوم ${c.day})</span>`;
-      else dueBadge = `<span class="badge badge-warn">متأخر ${Math.abs(diff)} يوم</span>`;
+
+      let statusBadge = "";
+      if (isInc) {
+        if (done) statusBadge = `<span class="badge badge-brand">تم الاستلام</span>`;
+        else if (diff === 0) statusBadge = `<span class="badge badge-brand">موعد الاستلام اليوم</span>`;
+        else if (diff > 0) statusBadge = `<span class="badge badge-info">يُستلم بعد ${diff} يوم (يوم ${c.day})</span>`;
+        else statusBadge = `<span class="badge badge-warn">تأخر ${Math.abs(diff)} يوم (يوم ${c.day})</span>`;
+      } else {
+        if (done) statusBadge = `<span class="badge badge-brand">تم السداد</span>`;
+        else if (diff === 0) statusBadge = `<span class="badge badge-danger">مستحق اليوم</span>`;
+        else if (diff > 0) statusBadge = `<span class="badge badge-info">بعد ${diff} يوم (يوم ${c.day})</span>`;
+        else statusBadge = `<span class="badge badge-warn">متأخر ${Math.abs(diff)} يوم</span>`;
+      }
+
+      const kindTag = isInc
+        ? `<span class="badge badge-brand" style="font-size:11px;">دخل شهري ثابت</span>`
+        : `<span class="badge" style="background:var(--surface-2);color:var(--text-2);font-size:11px;">التزام شهري</span>`;
+
+      const actionLabel = isInc
+        ? (done ? "إلغاء الاستلام" : "تم الاستلام")
+        : (done ? "إلغاء السداد" : "سددت");
 
       return `
         <div class="card" style="margin-bottom:10px;padding:15px;">
           <div class="row-between">
-            <div>
-              <div style="font-weight:700;font-size:15px;">${esc(c.title)}</div>
-              <div style="margin-top:6px;">${dueBadge}</div>
+            <div style="display:flex;align-items:flex-start;gap:10px;">
+              <div class="bank-badge-ico" style="${!isInc ? "background:var(--surface-2);color:var(--text);" : ""}">
+                ${iconSvg(isInc ? "building" : "receipt", 19)}
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:15px;margin-bottom:4px;">${esc(c.title)}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">${kindTag}${statusBadge}</div>
+              </div>
             </div>
             <div style="text-align:left;">
-              <div class="num" style="font-weight:800;font-size:16px;">${fmt(c.amount)} <span style="font-size:11px;">ر.س</span></div>
+              <div class="num" style="font-weight:800;font-size:16px;color:${isInc ? "var(--brand)" : "var(--text)"};">
+                ${isInc ? "+" : "-"}${fmt(c.amount)} <span style="font-size:11px;">ر.س</span>
+              </div>
               <div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end;">
-                <button class="btn-ghost" data-toggle-comm="${esc(c.id)}" style="padding:6px 10px;font-size:11px;">${paid ? "إلغاء السداد" : "سددت"}</button>
+                <button class="btn-ghost" data-toggle-comm="${esc(c.id)}" style="padding:6px 10px;font-size:11px;">${actionLabel}</button>
                 <button class="tag-btn" data-del-comm="${esc(c.id)}" style="color:var(--danger);">حذف</button>
               </div>
             </div>
@@ -1498,8 +1448,49 @@
       btn.onclick = () => {
         const c = state.commitments.find((x) => x.id === btn.dataset.toggleComm);
         if (!c) return;
-        c.paidMonths = c.paidMonths || [];
-        c.paidMonths = c.paidMonths.includes(mk) ? c.paidMonths.filter((m) => m !== mk) : [...c.paidMonths, mk];
+        const isInc = c.kind === "income";
+
+        if (isInc) {
+          c.receivedMonths = c.receivedMonths || [];
+          if (c.receivedMonths.includes(mk)) {
+            // إلغاء الاستلام وعكس أثر الرصيد والعملية المسجلة
+            c.receivedMonths = c.receivedMonths.filter((m) => m !== mk);
+            const linkedIdx = state.transactions.findIndex((t) => t.recurringSourceId === c.id && t.recurringMonth === mk);
+            if (linkedIdx !== -1) {
+              applyBalanceEffect(state.transactions[linkedIdx], -1);
+              state.transactions.splice(linkedIdx, 1);
+            }
+            showToast("تم إلغاء الاستلام وإعادة الرصيد");
+          } else {
+            // تأكيد استلام الدخل الشهري -> يزيد الرصيد والحد اليومي فوراً
+            c.receivedMonths.push(mk);
+            const found = findAccountById(c.depositAccountId);
+            const tx = {
+              id: uid(),
+              type: "income",
+              amount: Number(c.amount) || 0,
+              merchant: c.title,
+              bank: found ? found.bank.name : "دخل شهري ثابت",
+              accountName: found ? found.acc.name : "",
+              accountLast4: found ? found.acc.last4 : "",
+              accountId: found ? found.acc.id : null,
+              category: "salary_in",
+              date: new Date().toISOString(),
+              rawSms: "",
+              needsReview: false,
+              fingerprint: "",
+              recurringSourceId: c.id,
+              recurringMonth: mk
+            };
+            applyBalanceEffect(tx, 1);
+            state.transactions.unshift(tx);
+            showToast(`تم إضافة +${fmt(c.amount)} ر.س إلى رصيدك وحدّك اليومي`);
+          }
+        } else {
+          c.paidMonths = c.paidMonths || [];
+          c.paidMonths = c.paidMonths.includes(mk) ? c.paidMonths.filter((m) => m !== mk) : [...c.paidMonths, mk];
+        }
+
         saveState();
         renderAll();
       };
@@ -1510,6 +1501,7 @@
         state.commitments = state.commitments.filter((x) => x.id !== btn.dataset.delComm);
         saveState();
         renderAll();
+        showToast("تم الحذف");
       };
     });
   }
@@ -1589,7 +1581,32 @@
       const isSal = state.mode === "salary";
       $("ob-salary-fields").classList.toggle("hidden", !isSal);
       $("ob4-title").textContent = isSal ? "إعداد الراتب والمبلغ المتوفر الآن" : "كم المبلغ اللي معك الآن؟";
+      renderObExtraIncomes();
     }
+  }
+
+  function renderObExtraIncomes() {
+    const list = $("ob-extra-incomes-list");
+    if (!list) return;
+    if (obTempExtraIncomes.length === 0) {
+      list.innerHTML = "";
+      return;
+    }
+    list.innerHTML = obTempExtraIncomes.map((item, idx) => `
+      <div class="row-between" style="padding:8px 10px;background:var(--surface-2);border-radius:12px;margin-top:6px;font-size:12.5px;">
+        <div><b>${esc(item.title)}</b> <span style="color:var(--text-2);">(يوم ${item.day})</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <b class="num" style="color:var(--brand);">+${fmt(item.amount)}</b>
+          <button type="button" data-rm-ob-extra="${idx}" style="color:var(--danger);font-weight:700;">✕</button>
+        </div>
+      </div>
+    `).join("");
+    list.querySelectorAll("[data-rm-ob-extra]").forEach((b) => {
+      b.onclick = () => {
+        obTempExtraIncomes.splice(Number(b.dataset.rmObExtra), 1);
+        renderObExtraIncomes();
+      };
+    });
   }
 
   function updateShortcutButtonsUI() {
@@ -1659,6 +1676,33 @@
   // ---------------- النوافذ المنبثقة ----------------
   function openModal(id) { $(id).classList.remove("hidden"); }
   function closeModal(id) { $(id).classList.add("hidden"); }
+
+  function openCommitmentModal(defaultKind = "expense") {
+    $("comm-title").value = "";
+    $("comm-amount").value = "";
+    $("comm-day").value = "1";
+
+    const flat = getAllFlatAccounts();
+    const sel = $("comm-deposit-acc");
+    sel.innerHTML = `<option value="">إضافة للرصيد العام (تلقائي)</option>` +
+      flat.map(({ bank, acc }) => `<option value="${esc(acc.id)}">${esc(bank.name)} — ${esc(acc.name)} ${acc.last4 ? "(*" + esc(acc.last4) + ")" : ""}</option>`).join("");
+
+    setModalCommitmentKind(defaultKind);
+    openModal("modal-commitment");
+  }
+
+  function setModalCommitmentKind(kind) {
+    modalCommKind = kind;
+    const isInc = kind === "income";
+    $("seg-comm-expense").classList.toggle("active", !isInc);
+    $("seg-comm-income").classList.toggle("active", isInc);
+    $("comm-modal-title").textContent = isInc ? "إضافة دخل شهري ثابت / إضافي" : "إضافة التزام شهري";
+    $("comm-title-label").textContent = isInc ? "مصدر الدخل الشهري" : "اسم الالتزام";
+    $("comm-title").placeholder = isInc ? "مثال: إيجار الشقة، راتب إضافي، دخل ثابت" : "مثال: إنترنت ألياف، إيجار، اشتراك سلة، قسط";
+    $("comm-amount-label").textContent = isInc ? "المبلغ الشهري المستلم (ر.س)" : "التكلفة الشهرية (ر.س)";
+    $("comm-day-label").textContent = isInc ? "يوم الاستلام من الشهر (1-31)" : "يوم السداد من الشهر (1-31)";
+    $("comm-deposit-acc-wrap").classList.toggle("hidden", !isInc);
+  }
 
   function openAddBankModal() {
     $("new-bank-name").value = "";
@@ -1813,15 +1857,6 @@
     openModal("modal-category-detail");
   }
 
-  function openImportSmsModal() {
-    parsedBulkMessages = [];
-    $("sms-file-input").value = "";
-    $("import-preview-box").classList.add("hidden");
-    $("btn-run-import").disabled = true;
-    $("btn-run-import").style.opacity = "0.5";
-    openModal("modal-import-sms");
-  }
-
   function populateCategorySelect(selectEl, type) {
     const list = type === "income" ? getAllIncomeCategories() : getAllExpenseCategories();
     selectEl.innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("");
@@ -1904,7 +1939,18 @@
     $("set-smart-shortcut-btn").onclick = handleSmartShortcutAction;
     $("ob-reset-shortcut-stage").onclick = resetShortcutToInstall;
     $("set-reset-shortcut-stage").onclick = resetShortcutToInstall;
-    $("ob-open-import-btn").onclick = openImportSmsModal;
+
+    $("ob-add-extra-btn").onclick = () => {
+      const title = $("ob-extra-title").value.trim();
+      const amount = parseFloat(toWesternDigits($("ob-extra-amount").value));
+      const day = Math.min(31, Math.max(1, parseInt($("ob-extra-day").value, 10) || 1));
+      if (!title || !amount || amount <= 0) return showToast("أدخل اسم مصدر الدخل والمبلغ");
+      obTempExtraIncomes.push({ id: uid(), kind: "income", title, amount, day, receivedMonths: [], depositAccountId: null });
+      $("ob-extra-title").value = "";
+      $("ob-extra-amount").value = "";
+      $("ob-extra-day").value = "";
+      renderObExtraIncomes();
+    };
 
     $("ob-back-btn").onclick = () => { if (obStep > 1) { obStep--; renderOnboarding(); } };
     $("ob-next-btn").onclick = () => {
@@ -1916,6 +1962,16 @@
         if (state.mode === "salary") {
           state.salaryAmount = parseFloat(toWesternDigits($("ob-salary-amount").value)) || 0;
           state.salaryDay = Math.min(30, Math.max(1, parseInt($("ob-salary-day").value, 10) || 27));
+          // لو كتب دخل إضافي في الحقول ولم يضغط + نضيفه تلقائياً
+          const pendingTitle = $("ob-extra-title").value.trim();
+          const pendingAmt = parseFloat(toWesternDigits($("ob-extra-amount").value));
+          const pendingDay = Math.min(31, Math.max(1, parseInt($("ob-extra-day").value, 10) || 1));
+          if (pendingTitle && pendingAmt > 0) {
+            obTempExtraIncomes.push({ id: uid(), kind: "income", title: pendingTitle, amount: pendingAmt, day: pendingDay, receivedMonths: [], depositAccountId: null });
+          }
+          if (obTempExtraIncomes.length > 0) {
+            state.commitments.push(...obTempExtraIncomes);
+          }
         }
         state.unallocatedBalance = enteredTotal > 0 ? enteredTotal : (state.mode === "salary" ? state.salaryAmount : 0);
         state.onboarded = true;
@@ -1937,7 +1993,7 @@
       };
     });
 
-    // فلاتر العمليات والفئات
+    // فلاتر العمليات والفئات والالتزامات
     $("tx-filters").querySelectorAll(".filter-pill").forEach((p) => {
       p.onclick = () => {
         currentTxFilter = p.dataset.filter;
@@ -1957,6 +2013,14 @@
       currentCatPeriod = $("cat-period-select").value;
       renderCategories();
     };
+
+    $("comm-type-filters").querySelectorAll(".filter-pill").forEach((p) => {
+      p.onclick = () => {
+        currentCommFilter = p.dataset.commfilter;
+        $("comm-type-filters").querySelectorAll(".filter-pill").forEach((x) => x.classList.toggle("active", x === p));
+        renderCommitments();
+      };
+    });
 
     // الشريط العلوي
     $("btn-theme-toggle").onclick = () => {
@@ -1981,7 +2045,6 @@
       const bal = +(parseFloat(toWesternDigits($("new-bank-acc-bal").value)) || 0).toFixed(2);
       const deductUnalloc = $("new-bank-deduct-unalloc").checked;
 
-      // إذا البنك موجود مسبقاً نضيف الحساب داخله، وإلا ننشئ البنك
       let bank = state.banks.find((b) => normalizeKey(b.name) === normalizeKey(bankName));
       if (!bank) {
         bank = { id: uid(), name: bankName, accounts: [] };
@@ -2102,49 +2165,6 @@
       showToast("تمت إضافة الفئة الجديدة بنجاح");
     };
 
-    // استيراد ملف رسائل البنوك
-    $("btn-open-import-settings").onclick = openImportSmsModal;
-    $("sms-file-input").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        parsedBulkMessages = extractMessagesFromFile(file.name, String(reader.result || ""));
-        const box = $("import-preview-box");
-        box.classList.remove("hidden");
-        if (parsedBulkMessages.length === 0) {
-          box.innerHTML = `<span style="color:var(--danger);">لم يتم العثور على رسائل مقروءة داخل الملف.</span>`;
-          $("btn-run-import").disabled = true;
-          $("btn-run-import").style.opacity = "0.5";
-        } else {
-          box.innerHTML = `تم قراءة <b>${parsedBulkMessages.length}</b> رسالة جاهزة للتحليل.<br/>سيتم اكتشاف البنوك والعمليات والتحويلات الداخلية تلقائياً.`;
-          $("btn-run-import").disabled = false;
-          $("btn-run-import").style.opacity = "1";
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    $("btn-run-import").onclick = () => {
-      if (parsedBulkMessages.length === 0) return;
-      const keepBalance = $("import-keep-balance").checked;
-      const sorted = [...parsedBulkMessages].sort((a, b) => {
-        const da = a.timestamp ? new Date(a.timestamp).getTime() : 0;
-        const db = b.timestamp ? new Date(b.timestamp).getTime() : 0;
-        return da - db;
-      });
-      let importedCount = 0;
-      sorted.forEach((m) => {
-        const added = ingestParsedSMS(m.text, m.sender, m.timestamp, { affectBalance: !keepBalance, notify: false });
-        if (added) importedCount++;
-      });
-      closeModal("modal-import-sms");
-      renderAll();
-      const summaryMsg = `تم استيراد ${importedCount} عملية واكتشاف ${state.banks.length} بنك`;
-      if ($("ob-import-status")) $("ob-import-status").textContent = summaryMsg;
-      showToast(summaryMsg);
-    };
-
     // الإشعارات
     $("btn-enable-notif").onclick = enableNotifications;
     $("btn-test-notif").onclick = async () => {
@@ -2183,21 +2203,37 @@
       m.onclick = (e) => { if (e.target === m) m.classList.add("hidden"); };
     });
 
-    // الالتزامات الشهرية
-    $("btn-open-comm-modal").onclick = () => {
-      $("comm-title").value = ""; $("comm-amount").value = ""; $("comm-day").value = "1";
-      openModal("modal-commitment");
-    };
+    // الالتزامات الشهرية والدخل الشهري الثابت
+    $("btn-open-comm-modal").onclick = () => openCommitmentModal("expense");
+    $("btn-open-rec-income-modal").onclick = () => openCommitmentModal("income");
+    $("btn-set-add-extra-income").onclick = () => openCommitmentModal("income");
+    $("seg-comm-expense").onclick = () => setModalCommitmentKind("expense");
+    $("seg-comm-income").onclick = () => setModalCommitmentKind("income");
+
     $("btn-save-commitment").onclick = () => {
       const title = $("comm-title").value.trim();
       const amount = parseFloat(toWesternDigits($("comm-amount").value));
       const day = Math.min(31, Math.max(1, parseInt($("comm-day").value, 10) || 1));
-      if (!title || !amount || amount <= 0) return showToast("أكمل اسم الالتزام والتكلفة");
-      state.commitments.push({ id: uid(), title, amount, day, paidMonths: [] });
+      if (!title || !amount || amount <= 0) {
+        return showToast(modalCommKind === "income" ? "أكمل مصدر الدخل والمبلغ" : "أكمل اسم الالتزام والتكلفة");
+      }
+
+      const item = {
+        id: uid(),
+        kind: modalCommKind,
+        title,
+        amount,
+        day,
+        paidMonths: [],
+        receivedMonths: [],
+        depositAccountId: modalCommKind === "income" ? ($("comm-deposit-acc").value || null) : null
+      };
+
+      state.commitments.push(item);
       saveState();
       closeModal("modal-commitment");
       renderAll();
-      showToast("تمت إضافة الالتزام الشهري");
+      showToast(modalCommKind === "income" ? "تمت إضافة الدخل الشهري الثابت" : "تمت إضافة الالتزام الشهري");
     };
 
     // تصنيف وتعليم التطبيق
@@ -2318,6 +2354,7 @@
       localStorage.removeItem("mizan_state_v2");
       state = defaultState();
       obStep = 1;
+      obTempExtraIncomes = [];
       renderAll();
       showToast("تمت إعادة ضبط التطبيق");
     };
