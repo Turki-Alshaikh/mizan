@@ -2,7 +2,8 @@
   "use strict";
 
   const CONFIG = {
-    SHORTCUT_ICLOUD_URL: "", // ضع رابط iCloud للاختصار هنا بعد إنشائه ليكون قابلاً للإضافة بضغطة زر للجميع
+    SHORTCUT_NAME: "الربط التلقائي - ميزان", // يجب أن يطابق اسم الاختصار على الآيفون بالضبط
+    SHORTCUT_ICLOUD_URL: "", // ضع رابط iCloud للاختصار هنا بعد مشاركته
     STORAGE_KEY: "mizan_state_v2"
   };
 
@@ -1367,9 +1368,14 @@ function formatRiyal(num) {
     if (CONFIG.SHORTCUT_ICLOUD_URL) {
       window.open(CONFIG.SHORTCUT_ICLOUD_URL, "_blank");
     } else {
-      navigator.clipboard?.writeText(state.secretKey).catch(() => {});
-      showToast("تم نسخ مفتاحك السري — اربطه في اختصارات الآيفون");
+      showToast("أضف رابط iCloud للاختصار داخل CONFIG.SHORTCUT_ICLOUD_URL أولاً");
     }
+  }
+
+  function handleShortcutPairAuto() {
+    const payload = `MIZAN_KEY:${state.secretKey}`;
+    const shortcutUrl = `shortcuts://run-shortcut?name=${encodeURIComponent(CONFIG.SHORTCUT_NAME)}&input=text&text=${encodeURIComponent(payload)}`;
+    window.location.href = shortcutUrl;
   }
 
   // ---------------- النوافذ المنبثقة ----------------
@@ -1510,6 +1516,8 @@ function formatRiyal(num) {
     $("choose-salary").onclick = () => { state.mode = "salary"; renderOnboarding(); };
     $("ob-install-shortcut").onclick = handleShortcutInstallClick;
     $("set-install-shortcut").onclick = handleShortcutInstallClick;
+    $("ob-pair-shortcut").onclick = handleShortcutPairAuto;
+    $("set-pair-shortcut").onclick = handleShortcutPairAuto;
     $("ob-open-import-btn").onclick = openImportSmsModal;
 
     $("ob-back-btn").onclick = () => { if (obStep > 1) { obStep--; renderOnboarding(); } };
@@ -1726,11 +1734,11 @@ function formatRiyal(num) {
     };
 
     $("btn-regen-key").onclick = () => {
-      if (!confirm("توليد مفتاح جديد سيتطلب تحديثه في اختصار الآيفون. متابعة؟")) return;
+      if (!confirm("سيتم توليد مفتاح سري جديد وتحديثه تلقائياً في اختصار الآيفون. متابعة؟")) return;
       state.secretKey = generateSecretKey();
       saveState();
       renderSettings();
-      showToast(" تم توليد مفتاح سري جديد");
+      handleShortcutPairAuto();
     };
 
     $("btn-toggle-pin").onclick = () => {

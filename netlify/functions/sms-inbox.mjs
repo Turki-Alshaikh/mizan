@@ -258,7 +258,7 @@ export default async (req) => {
     return jsonResponse({ ok: true, vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "" });
   }
 
-  const secretKey = req.headers.get("x-mizan-key") || url.searchParams.get("key") || "";
+  const secretKey = (req.headers.get("x-mizan-key") || url.searchParams.get("key") || "").trim();
   if (!secretKey || secretKey.length < 16) {
     return jsonResponse({ ok: false, error: "Unauthorized: missing or short x-mizan-key" }, 401);
   }

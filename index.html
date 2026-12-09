@@ -482,19 +482,28 @@
         </p>
 
         <div class="card" style="margin-bottom:12px;">
-          <button type="button" id="ob-install-shortcut" class="btn-primary" style="margin-bottom:12px;">
-            ⚡ إضافة اختصار ميزان للآيفون تلقائياً
+          <button type="button" id="ob-install-shortcut" class="btn-primary" style="margin-bottom:10px;">
+            1) ⚡ إضافة اختصار ميزان للآيفون
           </button>
-          <label style="font-size:12px;font-weight:700;color:var(--text-2);">رابط الاستقبال (Webhook URL)</label>
-          <div class="copy-box">
-            <code id="ob-webhook-url"></code>
-            <button type="button" class="btn-ghost" data-copy-target="ob-webhook-url" style="padding:6px 10px;font-size:11px;">نسخ</button>
+          <button type="button" id="ob-pair-shortcut" class="btn-secondary" style="border-color:var(--border-strong);color:var(--brand);font-weight:700;">
+            2) 🔗 ربط مفتاحك تلقائياً بالاختصار (بدون كتابة)
+          </button>
+          <div style="font-size:12px;color:var(--text-2);margin-top:10px;line-height:1.6;">
+            اضغط <b>1</b> لإضافة الاختصار أولاً، ثم ارجع هنا واضغط <b>2</b> ليرسل الموقع مفتاحك السري ويحفظه داخل الاختصار تلقائياً.
           </div>
-          <label style="font-size:12px;font-weight:700;color:var(--text-2);display:block;margin-top:10px;">المفتاح السري الخاص بك (x-mizan-key)</label>
-          <div class="copy-box">
-            <code id="ob-secret-key"></code>
-            <button type="button" class="btn-ghost" data-copy-target="ob-secret-key" style="padding:6px 10px;font-size:11px;">نسخ</button>
-          </div>
+          <details style="margin-top:12px;font-size:12px;color:var(--text-2);">
+            <summary style="cursor:pointer;font-weight:600;">تفاصيل الربط المتقدمة (اختياري)</summary>
+            <label style="display:block;margin-top:10px;font-weight:700;">رابط الاستقبال (Webhook URL)</label>
+            <div class="copy-box">
+              <code id="ob-webhook-url"></code>
+              <button type="button" class="btn-ghost" data-copy-target="ob-webhook-url" style="padding:6px 10px;font-size:11px;">نسخ</button>
+            </div>
+            <label style="display:block;margin-top:10px;font-weight:700;">المفتاح السري (x-mizan-key)</label>
+            <div class="copy-box">
+              <code id="ob-secret-key"></code>
+              <button type="button" class="btn-ghost" data-copy-target="ob-secret-key" style="padding:6px 10px;font-size:11px;">نسخ</button>
+            </div>
+          </details>
         </div>
 
         <div class="card" style="padding:14px;">
@@ -693,7 +702,8 @@
 
       <div class="section-title"><span>⚡ شورت كت الآيفون والربط التلقائي</span></div>
       <div class="card" style="margin-bottom:14px;">
-        <button class="btn-primary" id="set-install-shortcut" style="margin-bottom:12px;">⚡ إضافة اختصار الآيفون</button>
+        <button class="btn-primary" id="set-install-shortcut" style="margin-bottom:10px;">1) ⚡ إضافة اختصار الآيفون</button>
+        <button class="btn-secondary" id="set-pair-shortcut" style="margin-bottom:12px;border-color:var(--border-strong);color:var(--brand);font-weight:700;">2) 🔗 ربط المفتاح تلقائياً بالاختصار</button>
         <label style="font-size:12px;font-weight:700;color:var(--text-2);">رابط Webhook (للعمل الصامت بالخلفية)</label>
         <div class="copy-box">
           <code id="set-webhook-url"></code>
