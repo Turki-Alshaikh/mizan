@@ -1007,7 +1007,16 @@ function applyBalanceEffect(tx, dir = 1) {
     }
   }
 
+  let isSyncingInbox = false;
+  let lastInboxSyncAt = 0;
+
   async function syncFromNetlifyInbox(silent = false) {
+    const now = Date.now();
+    if (isSyncingInbox) return;
+    if (silent && now - lastInboxSyncAt < 2500) return;
+
+    isSyncingInbox = true;
+    lastInboxSyncAt = now;
     const btn = $("btn-sync-inbox");
     if (btn) btn.classList.add("spin");
     try {
@@ -1038,6 +1047,7 @@ function applyBalanceEffect(tx, dir = 1) {
     } catch {
       if (!silent) showToast("تعمل المزامنة التلقائية بعد النشر على Netlify");
     } finally {
+      isSyncingInbox = false;
       if (btn) btn.classList.remove("spin");
     }
   }
@@ -1088,8 +1098,8 @@ function applyBalanceEffect(tx, dir = 1) {
     $("tabbar-wrap").classList.remove("hidden");
     $("btn-quick-lock").classList.toggle("hidden", !state.pinHash);
     $("header-mode-label").textContent = state.mode === "freelance"
-      ? "أعمال حرة • تلقائي ومشفّر"
-      : `نظام الراتب (يوم ${state.salaryDay}) • تلقائي ومشفّر`;
+      ? "أعمال حرة "
+      : `نظام الراتب (يوم ${state.salaryDay})`;
 
     renderHome();
     renderCategories();
@@ -2106,6 +2116,7 @@ const flatAccs = getAllFlatAccounts();
           $(`tab-${t}`).classList.toggle("hidden", t !== currentTab);
         });
         window.scrollTo({ top: 0, behavior: "smooth" });
+        if (state.onboarded) syncFromNetlifyInbox(true);
       };
     });
 
@@ -2534,12 +2545,19 @@ $("btn-reset-all").onclick = () => {
       showToast("تمت إعادة ضبط التطبيق");
     };
 
-    window.addEventListener("hashchange", checkLocalHashIngest);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && state.onboarded) {
+    const triggerAutoSync = () => {
+      if (state.onboarded && document.visibilityState !== "hidden") {
         syncFromNetlifyInbox(true);
       }
+    };
+
+    window.addEventListener("hashchange", checkLocalHashIngest);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") triggerAutoSync();
     });
+    window.addEventListener("focus", triggerAutoSync);
+    window.addEventListener("pageshow", triggerAutoSync);
+    window.addEventListener("online", triggerAutoSync);
   }
 
   // ---------------- الإقلاع ----------------
