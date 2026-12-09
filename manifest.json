@@ -1,0 +1,22 @@
+{
+  "name": "ميزان — الإدارة المالية الذكية",
+  "short_name": "ميزان",
+  "description": "مساعدك المالي الشخصي الذكي للأعمال الحرة والرواتب بتحليل رسائل البنوك وخصوصية مطلقة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060B08",
+  "theme_color": "#059669",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
