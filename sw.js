@@ -1,4 +1,4 @@
-const CACHE_NAME = "mizan-pwa-v8";
+const CACHE_NAME = "mizan-pwa-v9";
 const STATIC_ASSETS = ["/", "/index.html", "/app.js", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -83,5 +83,17 @@ self.addEventListener("notificationclick", (event) => {
         return self.clients.openWindow(targetUrl);
       }
     })
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.registration.pushManager.subscribe(
+      event.oldSubscription ? event.oldSubscription.options : { userVisibleOnly: true }
+    ).then(() => {
+      return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: "MIZAN_SYNC_NOW" }));
+      });
+    }).catch(() => {})
   );
 });

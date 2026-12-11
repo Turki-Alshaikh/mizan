@@ -45,7 +45,7 @@
   const PICKABLE_ICONS = ["utensils", "coffee", "cart", "fuel", "heart", "receipt", "bag", "health", "plane", "dumbbell", "gift", "laptop", "gem", "briefcase", "building", "wallet", "sparkles", "card"];
 
   const BASE_EXPENSE_CATEGORIES = [
-    { id: "restaurants", label: "المطاعم", icon: "utensils", keywords: ["مطعم", "شاورما", "برجر", "بيك", "البيك", "ماك", "هرفي", "كنتاكي", "بيتزا", "مندي", "مضغوط", "بخاري", "كودو", "هنجرستيشن", "جاهز", "كيتا", "تويو", "hungerstation", "jahez", "keeta", "mcdonald", "kfc", "burger", "pizza", "restaurant", "shawarma", "albaik"] },
+{ id: "restaurants", label: "المطاعم", icon: "utensils", keywords: ["مطعم", "شاورما", "برجر", "بيك", "البيك", "ماك", "هرفي", "كنتاكي", "بيتزا", "دومينوز", "مندي", "مضغوط", "بخاري", "كودو", "هنجرستيشن", "جاهز", "كيتا", "تويو", "hungerstation", "jahez", "keeta", "mcdonald", "kfc", "burger", "pizza", "dominos", "restaurant", "shawarma", "albaik"] },
     { id: "coffee", label: "كوفي ومشروبات", icon: "coffee", keywords: ["كوفي", "قهوة", "مقهى", "ستاربكس", "هاف مليون", "بارنز", "عنوان القهوة", "دانكن", "تيم هورتنز", "كافيه", "v60", "coffee", "cafe", "starbucks", "half million", "barns", "dunkin", "espresso", "roastery"] },
     { id: "groceries", label: "بقالة ومقاضي", icon: "cart", keywords: ["تموينات", "بقالة", "سوبرماركت", "بنده", "العثيم", "الدانوب", "التميمي", "كارفور", "لولو", "بن داود", "ميد", "panda", "othaim", "danube", "tamimi", "carrefour", "lulu", "market", "supermarket"] },
     { id: "fuel", label: "بنزين وسيارة", icon: "fuel", keywords: ["محطة", "وقود", "بنزين", "الدريس", "ساسكو", "بترومين", "أرامكو", "مغسلة", "قطع غيار", "صيانة", "أومكو", "aldrees", "sasco", "petromin", "fuel", "station", "oil", "auto"] },
@@ -430,6 +430,37 @@
     return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
   }
 
+
+async function syncPushSubscriptionSilently() {
+    if (!state.onboarded || !state.notificationsEnabled) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (!swReg || !swReg.pushManager) return;
+
+    try {
+      const res = await fetch("/.netlify/functions/sms-inbox?vapid=1");
+      if (!res.ok) return;
+      const { vapidPublicKey } = await res.json();
+      if (!vapidPublicKey) return;
+
+      let sub = await swReg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await swReg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+        });
+      }
+
+      await fetch("/.netlify/functions/sms-inbox", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-mizan-key": state.secretKey
+        },
+        body: JSON.stringify({ action: "subscribe", subscription: sub.toJSON() })
+      });
+    } catch {}
+  }
+
   // ---------------- نظام الإشعارات ----------------
   async function enableNotifications() {
     if (!("Notification" in window)) {
@@ -544,25 +575,238 @@
   }
 
   // ---------------- اكتشاف البنوك والحسابات تلقائياً من SMS ----------------
-function extractAccountLast4List(text) {
-    const patterns = [
-      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|حساب(?:\s*رقم)?|مدى|فيزا|ماستر|card|visa|mada|mastercard|acc|account|a\/c|ending(?:\s*in)?)\s*[:\-]?\s*(?:رقم|تنتهي\s*بـ?)?\s*[*#xX\-]*(\d{4})\b/gi,
-      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|حساب(?:\s*رقم)?|مدى|فيزا|ماستر|card|visa|mada|acc|account)\s*[:\-]?\s*(\d{4})[*#xX]+/gi,
-      /[*xX]{1,4}\s*(\d{4})\b/g,
-      /\b(\d{4})\s*[*xX]{2,4}/g,
-      /(?:من|إلى|الى|from|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi
-    ];
-    const found = [];
-    for (const rgx of patterns) {
-      for (const m of text.matchAll(rgx)) {
-        const d = m[1];
-        const num = Number(d);
-        if (d && !(num >= 2020 && num <= 2035) && !found.includes(d)) {
-          found.push(d);
+const DIGITAL_WALLETS = [
+    { name: "برق Barq", patterns: ["barq", "برق"] },
+    { name: "STC Bank / Pay", patterns: ["stcpay", "stc pay", "stc bank", "اس تي سي باي", "إس تي سي باي"] },
+    { name: "Urpay", patterns: ["urpay", "يورباي"] },
+    { name: "تيقو Tiqmo", patterns: ["tiqmo", "تيكمو", "تيقو"] },
+    { name: "D360", patterns: ["d360"] },
+    { name: "الإنماء باي", patterns: ["alinmapay", "alinma pay", "الإنماء باي", "الانماء باي"] }
+  ];
+
+  function cleanInvisibleChars(str) {
+    return String(str || "").replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "");
+  }
+
+  function isLikelyYear4(d) {
+    const n = Number(d);
+    return n >= 2020 && n <= 2035;
+  }
+
+  function detectTargetWallet(merchantName) {
+    const norm = normalizeKey(merchantName);
+    if (!norm) return null;
+    for (const w of DIGITAL_WALLETS) {
+      for (const p of w.patterns) {
+        const np = normalizeKey(p);
+        if (norm === np || norm.startsWith(np + " ") || norm.endsWith(" " + np) || norm.includes(" " + np + " ")) {
+          return w.name;
         }
       }
     }
-    return found;
+    return null;
+  }
+
+  function detectBankFromSignature(clean, lower, senderLower) {
+    // 1) بصمة رسائل برق Barq (فيزا + رصيد + لدى)
+    if (/فيزا\s*[0-9]+/.test(clean) && /رصيد\s*[0-9]+/.test(clean) && /لدى\s*\S+/.test(clean)) {
+      return "برق Barq";
+    }
+    // 2) بصمة رسائل مصرف الراجحي (شراء PoS / شراء انترنت بـSR عبرXXXX; / حوالات بـSAR/بـSR)
+    if (
+      /شراء\s*pos/i.test(clean) ||
+      /عبر\s*[:\-]?\s*\d{4}\s*;/.test(clean) ||
+      /شراء\s+(?:انترنت|إنترنت)\s+بـ\s*(?:sar|sr)/i.test(clean) ||
+      (/حوالة\s+(?:محلية\s+واردة|داخلية\s+واردة|صادرة\s+داخلية|بين\s+حساباتك)/.test(clean) &&
+        /(?:بـ\s*(?:sar|sr)|لـ\d{4}|من\s*[:\-]?\s*\d{4})/i.test(clean))
+    ) {
+      return "مصرف الراجحي";
+    }
+    // 3) البحث باسم المرسل أولاً
+    for (const b of BANKS_LIST) {
+      if (b.patterns.some((p) => senderLower.includes(p))) return b.name;
+    }
+    // 4) البحث في نص الرسالة بعد استبعاد سطر المستفيد (لـ / لدى) حتى لا يختلط شحن المحفظة مع البنك المرسل
+    const withoutPayee = lower.replace(/(?:^|\n)\s*(?:لدى|لـ)\s*[:\-]?[^\n]*/g, "");
+    for (const b of BANKS_LIST) {
+      if (b.patterns.some((p) => withoutPayee.includes(p))) return b.name;
+    }
+    return "";
+  }
+
+  function extractAmountInfo(textWithoutBalance) {
+    let amount = 0;
+    let foreignAmount = "";
+
+    const foreignMatch = textWithoutBalance.match(
+      /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(USD|EUR|GBP|AED|KWD|BHD|QAR|TRY|EGP)\b/i
+    );
+    if (foreignMatch) {
+      foreignAmount = `${foreignMatch[1]} ${foreignMatch[2].toUpperCase()}`;
+    }
+
+    const amountPatterns = [
+      // 1) أولوية قصوى للمبلغ بالريال داخل أقواس عند الدفع بعملة أجنبية مثل: (60.27 SAR)
+      /\(\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|sr|ريال|ر\.س)\s*\)/i,
+      /\(\s*(?:sar|sr|ريال|ر\.س)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*\)/i,
+      // 2) عملة الريال قبل الرقم مثل: بـSAR 2 أو بـSR 130 أو بـSR 115.94
+      /(?:بـ\s*)?(?:sar\b|sr\b|ر\.س|ريال)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
+      // 3) الرقم قبل عملة الريال مثل: فيزا18.00 SAR أو مبلغ:50SR أو مبلغ:115.94SAR
+      /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar\b|sr\b|ريال|ر\.س)/i,
+      // 4) بديل عام عند عدم ذكر العملة
+      /(?:مبلغ|بمبلغ|قيمة|amount)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
+      /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|purchase|debit|credit)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
+    ];
+
+    for (const rgx of amountPatterns) {
+      const m = textWithoutBalance.match(rgx);
+      if (m && m[1]) {
+        const val = parseFloat(m[1].replace(/,/g, ""));
+        if (val > 0) {
+          amount = val;
+          break;
+        }
+      }
+    }
+
+    return { amount, foreignAmount };
+  }
+
+  function extractAccountDetails(text) {
+    let cardLast4 = "";
+    let fromLast4 = "";
+    let toLast4 = "";
+    let genericLast4 = "";
+
+    // 1) كشف رقم البطاقة (مثل: عبر:0770;مدى-ابل باي أو عبر0770;مدى-ابل باي أو بطاقة فيزا: 7058**)
+    const cardPatterns = [
+      /(?:^|\s)عبر\s*[:\-]?\s*(\d{4})\s*;/i,
+      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|مدى|فيزا|ماستر|card|visa|mada|mastercard)\s*[:\-]?\s*(?:رقم|تنتهي\s*بـ?)?\s*[*#xX\-]*(\d{4})\b/i,
+      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|مدى|فيزا|ماستر|card|visa|mada)\s*[:\-]?\s*(\d{4})[*#xX]+/i
+    ];
+    for (const rgx of cardPatterns) {
+      const m = text.match(rgx);
+      if (m && m[1] && !isLikelyYear4(m[1])) {
+        cardLast4 = m[1];
+        break;
+      }
+    }
+
+    // 2) كشف حساب الإرسال (من:8066، من3653، من:1127، من1127;الاسم)
+    const fromMatch = text.match(/(?:^|\s)(?:من|from)\s*[:\-]?\s*[*#xX]*(\d{4})(?:\s*;|\b)/i);
+    if (fromMatch && fromMatch[1] && !isLikelyYear4(fromMatch[1])) {
+      fromLast4 = fromMatch[1];
+    }
+
+    // 3) كشف حساب الاستقبال (لـ1127، إلى:3653، لـ3653)
+    const toMatches = [...text.matchAll(/(?:^|\s)(?:إلى|الى|لـ|لحساب|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi)];
+    for (const m of toMatches) {
+      if (m[1] && !isLikelyYear4(m[1])) {
+        toLast4 = m[1];
+        break;
+      }
+    }
+
+    // 4) بديل عام للبطاقات أو الحسابات بصيغ النجوم *1234
+    if (!cardLast4 && !fromLast4 && !toLast4) {
+      const genPatterns = [
+        /(?:حساب(?:\s*رقم)?|acc|account|a\/c|ending(?:\s*in)?)\s*[:\-]?\s*[*#xX\-]*(\d{4})\b/i,
+        /[*xX]{1,4}\s*(\d{4})\b/,
+        /\b(\d{4})\s*[*xX]{2,4}/
+      ];
+      for (const rgx of genPatterns) {
+        const m = text.match(rgx);
+        if (m && m[1] && !isLikelyYear4(m[1])) {
+          genericLast4 = m[1];
+          break;
+        }
+      }
+    }
+
+    const isCardCue = Boolean(cardLast4) || /(?:بطاقة|فيزا|مدى|ماستر|ابل\s*باي|apple\s*pay|card|visa|mada|mastercard)/i.test(text);
+    return { cardLast4, fromLast4, toLast4, genericLast4, isCardCue };
+  }
+
+  function parseSmsDate(text, fallbackTimestamp = null) {
+    let txDate = fallbackTimestamp ? new Date(fallbackTimestamp) : new Date();
+    if (isNaN(txDate.getTime())) txDate = new Date();
+
+    const curYY = new Date().getFullYear() % 100;
+    const d4a = text.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+    const d4b = !d4a ? text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/) : null;
+    const d2 = (!d4a && !d4b) ? text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})\b/) : null;
+
+    if (d4a) {
+      const y = Number(d4a[1]), mo = Number(d4a[2]), da = Number(d4a[3]);
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) txDate.setFullYear(y, mo - 1, da);
+    } else if (d4b) {
+      const da = Number(d4b[1]), mo = Number(d4b[2]), y = Number(d4b[3]);
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) txDate.setFullYear(y, mo - 1, da);
+    } else if (d2) {
+      const p1 = Number(d2[1]), p2 = Number(d2[2]), p3 = Number(d2[3]);
+      let y, mo, da;
+      // يفرّق تلقائياً بين 26/12/10 (YY/MM/DD) و 11/12/26 (DD/MM/YY)
+      if (p1 === curYY && p3 !== curYY) {
+        y = 2000 + p1; mo = p2; da = p3;
+      } else if (p3 === curYY && p1 !== curYY) {
+        y = 2000 + p3; mo = p2; da = p1;
+      } else if (p1 > 31 || (p1 >= 20 && p1 <= 35 && p3 <= 19)) {
+        y = 2000 + p1; mo = p2; da = p3;
+      } else {
+        y = 2000 + p3; mo = p2; da = p1;
+      }
+      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) txDate.setFullYear(y, mo - 1, da);
+    }
+
+    const timeMatch = text.match(/\b(\d{1,2}):(\d{2})(?:\s*(am|pm|ص|م))?/i);
+    if (timeMatch) {
+      let hh = parseInt(timeMatch[1], 10);
+      const mm = parseInt(timeMatch[2], 10);
+      const mer = (timeMatch[3] || "").toLowerCase();
+      if ((mer === "pm" || mer === "م") && hh < 12) hh += 12;
+      if ((mer === "am" || mer === "ص") && hh === 12) hh = 0;
+      if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) txDate.setHours(hh, mm, 0, 0);
+    }
+
+    return txDate;
+  }
+
+  function extractRawMerchant(text) {
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const patterns = [
+      /(?:^|\s)(?:لدى|متجر|التاجر|merchant)\s*[:\-]?\s*([^\n،,|]{2,50})/i,
+      /(?:^|\s)لـ\s*[:\-]?\s*([^\n،,|]{2,50})/i,
+      /(?:^|\s)(?:من|from)\s*[:\-]?\s*(?:\d{4}\s*;\s*)?([^\n،,|]{2,60})/i,
+      /(?:^|\s)(?:إلى|الى|to)\s*[:\-]?\s*(?:\d{4}\s*;\s*)?([^\n،,|]{2,60})/i,
+      /(?:^|\s)at\s+([^\n،,|]{2,50})/i
+    ];
+
+    for (const rgx of patterns) {
+      for (const line of lines) {
+        const m = line.match(rgx);
+        if (m && m[1]) {
+          const candidate = m[1]
+            .split(";")[0]
+            .replace(/\b(?:في|بتاريخ|الساعة|بطاقة|حساب|مبلغ|عبر|on|at|date|using|card)\b.*$/i, "")
+            .replace(/^\*?\d{4}\s*$/, "")
+            .replace(/\.+$/, "")
+            .trim();
+          if (candidate.length >= 2 && !/^[\d\s*#:\-\/.,]+$/.test(candidate)) {
+            return candidate;
+          }
+        }
+      }
+    }
+    return "";
+  }
+
+  function findAccountByLast4(last4) {
+    if (!last4) return null;
+    for (const b of state.banks) {
+      const found = (b.accounts || []).find((a) => a.last4 === last4);
+      if (found) return { bank: b, acc: found };
+    }
+    return null;
   }
 
   function autoDiscoverBankAndAccount(bankName, last4, smsBalance = null, txDateIso = null, isCard = false) {
@@ -573,15 +817,12 @@ function extractAccountLast4List(text) {
     let targetBank = null;
     let targetAcc = null;
 
-    // 1) البحث أولاً بآخر 4 أرقام في جميع البنوك والحسابات (تُكتشف تلقائياً)
+    // 1) البحث أولاً بآخر 4 أرقام في جميع البنوك (ليبقى 1127 تحت الراجحي أعمال لو سمّيته بنفسك)
     if (cleanLast4) {
-      for (const b of state.banks) {
-        const found = (b.accounts || []).find((a) => a.last4 === cleanLast4);
-        if (found) {
-          targetBank = b;
-          targetAcc = found;
-          break;
-        }
+      const existing = findAccountByLast4(cleanLast4);
+      if (existing) {
+        targetBank = existing.bank;
+        targetAcc = existing.acc;
       }
     }
 
@@ -602,17 +843,19 @@ function extractAccountLast4List(text) {
       state.banks.push(targetBank);
     }
 
-    // 3) إذا لم تكن البطاقة/الحساب موجودة مسبقاً، يضيفها التطبيق تلقائياً داخل البنك
+    // 3) إنشاء البطاقة أو الحساب تلقائياً داخل البنك مع التفريق بينهما
     if (!targetAcc) {
       if (cleanLast4) {
         const emptyShell = (targetBank.accounts || []).find((a) => !a.last4 && a.balance === 0 && a.name === "الحساب الرئيسي");
         if (emptyShell) {
           emptyShell.last4 = cleanLast4;
+          emptyShell.kind = isCard ? "card" : "account";
           emptyShell.name = `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`;
           targetAcc = emptyShell;
         } else {
           targetAcc = {
             id: uid(),
+            kind: isCard ? "card" : "account",
             name: `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`,
             last4: cleanLast4,
             balance: 0,
@@ -626,7 +869,8 @@ function extractAccountLast4List(text) {
         if (!targetAcc) {
           targetAcc = {
             id: uid(),
-            name: "الحساب الرئيسي",
+            kind: isCard ? "card" : "account",
+            name: isCard ? "البطاقة الرئيسية" : "الحساب الرئيسي",
             last4: "",
             balance: 0,
             smsBalance: null,
@@ -651,152 +895,179 @@ function extractAccountLast4List(text) {
 
   // ---------------- محلل رسائل البنوك الذكي ----------------
   function parseSMS(rawText, sender = "", fallbackTimestamp = null) {
-    const clean = toWesternDigits(String(rawText || "")).trim();
+    const clean = cleanInvisibleChars(toWesternDigits(String(rawText || ""))).trim();
     const lower = clean.toLowerCase();
     const senderLower = toWesternDigits(sender).toLowerCase();
 
-    let bank = "";
-    for (const b of BANKS_LIST) {
-      if (b.patterns.some((p) => lower.includes(p) || senderLower.includes(p))) {
-        bank = b.name;
-        break;
-      }
-    }
-    if (!bank) bank = sender.trim() || "بنك غير محدد";
+    const bank = detectBankFromSignature(clean, lower, senderLower) || sender.trim() || "بنك غير محدد";
 
+    // 1) فصل الرصيد المتاح قبل استخراج مبلغ العملية
     let smsBalance = null;
     let textWithoutBalance = clean;
-    const balMatch = clean.match(/(?:الرصيد(?:\s*المتاح|\s*الحالي)?|رصيد(?:\s*المحفظة)?|balance|avail\.?\s*bal)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i);
+    const balMatch = clean.match(
+      /(?:الرصيد(?:\s*المتاح|\s*الحالي)?|رصيد(?:\s*المحفظة)?|balance|avail\.?\s*bal)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
+    );
     if (balMatch && balMatch[1]) {
       smsBalance = parseFloat(balMatch[1].replace(/,/g, ""));
       textWithoutBalance = clean.replace(balMatch[0], " ");
     }
 
-    let amount = 0;
-    const amountPatterns = [
-      /(?:مبلغ|بمبلغ|قيمة|amount|sar|sr)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
-      /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|ريال|ر\.س|sr)/i,
-      /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|purchase|debit|credit)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
-    ];
-    for (const rgx of amountPatterns) {
-      const m = textWithoutBalance.match(rgx);
-      if (m && m[1]) {
-        amount = parseFloat(m[1].replace(/,/g, ""));
-        if (amount > 0) break;
-      }
-    }
+    // 2) المبلغ بالريال (مع دعم العملات الأجنبية) + التاريخ والوقت + اسم المستفيد المبدئي
+    const { amount, foreignAmount } = extractAmountInfo(textWithoutBalance);
+    const txDate = parseSmsDate(textWithoutBalance, fallbackTimestamp);
+    const rawMerchant = extractRawMerchant(textWithoutBalance);
 
-    const detectedLast4List = extractAccountLast4List(textWithoutBalance);
-    const accountLast4 = detectedLast4List[0] || "";
-    const isCardCue = /(?:بطاقة|فيزا|مدى|ماستر|apple pay|card|visa|mada|mastercard)/i.test(textWithoutBalance);
-
-    let txDate = fallbackTimestamp ? new Date(fallbackTimestamp) : new Date();
-    if (isNaN(txDate.getTime())) txDate = new Date();
-    const dateMatch = textWithoutBalance.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/)
-      || textWithoutBalance.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
-    if (dateMatch && !fallbackTimestamp) {
-      const y = dateMatch[1].length === 4 ? Number(dateMatch[1]) : Number(dateMatch[3]);
-      const mo = dateMatch[1].length === 4 ? Number(dateMatch[2]) : Number(dateMatch[2]);
-      const da = dateMatch[1].length === 4 ? Number(dateMatch[3]) : Number(dateMatch[1]);
-      if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) txDate.setFullYear(y, mo - 1, da);
-    }
-    const timeMatch = textWithoutBalance.match(/\b(\d{1,2}):(\d{2})(?:\s*(am|pm|ص|م))?\b/i);
-    if (timeMatch) {
-      let hh = parseInt(timeMatch[1], 10);
-      const mm = parseInt(timeMatch[2], 10);
-      const mer = (timeMatch[3] || "").toLowerCase();
-      if ((mer === "pm" || mer === "م") && hh < 12) hh += 12;
-      if ((mer === "am" || mer === "ص") && hh === 12) hh = 0;
-      if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) txDate.setHours(hh, mm, 0, 0);
-    }
-
-    let merchant = "";
-    const merchPatterns = [
-      /(?:لدى|لـ|متجر|التاجر|merchant|at|pos)\s*[:\-]?\s*([^\n،,;|]{2,38})/i,
-      /(?:من|from)\s*[:\-]?\s*([^\n،,;|]{2,38})/i,
-      /(?:إلى|الى|to)\s*[:\-]?\s*([^\n،,;|]{2,38})/i
-    ];
-    for (const rgx of merchPatterns) {
-      const m = textWithoutBalance.match(rgx);
-      if (m && m[1]) {
-        const candidate = m[1]
-          .replace(/\b(?:في|بتاريخ|الساعة|بطاقة|حساب|مبلغ|عبر|on|at|date|using|card)\b.*$/i, "")
-          .replace(/[\*\d]{4,}/g, "")
-          .replace(/\.+$/, "")
-          .trim();
-        if (candidate.length >= 2) {
-          merchant = candidate;
-          break;
-        }
-      }
-    }
-    if (!merchant) merchant = bank;
-
-    const isIncomeCue = /(?:حوالة واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
-    const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة صادرة|نقاط البيع|مدى|apple pay|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
+    // 3) نوع العملية المبدئي
+    const isIncomeCue = /(?:حوالة\s+(?:محلية\s+|داخلية\s+)?واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
+    const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة\s+صادرة|نقاط\s+البيع|نقاط\s+بيع|مدى|apple\s*pay|ابل\s*باي|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
 
     let type = "expense";
     if (isIncomeCue && !isExpenseCue) type = "income";
     if (isExpenseCue && !isIncomeCue) type = "expense";
 
-    const allFlat = getAllFlatAccounts();
-    const isExplicitInternal = TRANSFER_CUES.some((cue) => lower.includes(cue));
-    const matchesTwoOwnAccounts = allFlat.filter((item) => item.acc.last4 && clean.includes(item.acc.last4)).length >= 2;
-    if (isExplicitInternal || matchesTwoOwnAccounts) type = "transfer";
+    // 4) استخراج أرقام البطاقة وحسابات الإرسال والاستقبال
+    const { cardLast4, fromLast4, toLast4, genericLast4, isCardCue } = extractAccountDetails(textWithoutBalance);
 
-    const discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), isCardCue);
+    const isExplicitInternal = TRANSFER_CUES.some((cue) => lower.includes(cue));
+    const knownFrom = findAccountByLast4(fromLast4);
+    const knownTo = findAccountByLast4(toLast4);
+
+    // كشف شحن المحافظ الرقمية (مثل: شراء انترنت بـSR 130 ... من3653 لـbarq) كتحويل داخلي وليس مصروف
+    const detectedWallet = type === "expense" ? detectTargetWallet(rawMerchant) : null;
+    const isWalletTopup = Boolean(detectedWallet && detectedWallet !== bank);
+
+    let isInternalTransfer = isExplicitInternal || isWalletTopup;
+    if (!isInternalTransfer && fromLast4 && toLast4 && fromLast4 !== toLast4) {
+      if (type === "expense" && knownTo) isInternalTransfer = true;
+      if (type === "income" && knownFrom) isInternalTransfer = true;
+    }
+
+    if (isInternalTransfer) type = "transfer";
+
+    // 5) اكتشاف الحسابات الخاصة بالمستخدم فقط (دون إضافة حسابات الغير)
+    let discovered = null;
+    let fromDiscovered = null;
+    let toDiscovered = null;
+    let accountLast4 = "";
+
+    if (isWalletTopup) {
+      // في شحن المحفظة: نسحب من الحساب البنكي المذكور (من3653) أو البطاقة (0770) ونضيف للمحفظة (برق Barq)
+      const srcLast4 = fromLast4 || cardLast4 || genericLast4;
+      fromDiscovered = autoDiscoverBankAndAccount(bank, srcLast4, null, txDate.toISOString(), !fromLast4 && Boolean(cardLast4));
+      toDiscovered = autoDiscoverBankAndAccount(detectedWallet, "", null, txDate.toISOString(), false);
+      discovered = fromDiscovered || toDiscovered;
+      accountLast4 = srcLast4;
+    } else if (type === "transfer") {
+      if (fromLast4) fromDiscovered = autoDiscoverBankAndAccount(bank, fromLast4, null, txDate.toISOString(), false);
+      if (toLast4) toDiscovered = autoDiscoverBankAndAccount(bank, toLast4, smsBalance, txDate.toISOString(), false);
+      discovered = fromDiscovered || toDiscovered || autoDiscoverBankAndAccount(bank, cardLast4 || genericLast4, smsBalance, txDate.toISOString(), isCardCue);
+      accountLast4 = fromLast4 || toLast4 || cardLast4 || genericLast4;
+    } else if (type === "income") {
+      accountLast4 = toLast4 || cardLast4 || genericLast4;
+      discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), Boolean(cardLast4));
+      toDiscovered = discovered;
+    } else {
+      accountLast4 = cardLast4 || fromLast4 || genericLast4;
+      const treatAsCard = Boolean(cardLast4) || (!fromLast4 && isCardCue);
+      discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), treatAsCard);
+      fromDiscovered = discovered;
+    }
+
     const resolvedBankName = discovered ? discovered.bank.name : bank;
 
+    // 6) منع تكرار التحويل الداخلي أو شحن المحفظة عند وصول رسالتَي الإرسال والاستلام
+    let duplicateTransferId = null;
+    let matchedTwinId = null;
+
+    if (amount > 0) {
+      const existingTransfer = state.transactions.find((t) => {
+        if (t.type !== "transfer") return false;
+        if (Math.abs(t.amount - amount) >= 0.01) return false;
+        if (Math.abs(new Date(t.date).getTime() - txDate.getTime()) > 30 * 60 * 1000) return false;
+        const samePair = fromLast4 && toLast4 &&
+          ((t.fromLast4 === fromLast4 && t.toLast4 === toLast4) || (t.fromLast4 === toLast4 && t.toLast4 === fromLast4));
+        const sameAcc = discovered && (t.fromAccountId === discovered.acc.id || t.toAccountId === discovered.acc.id);
+        const sameWallet = isWalletTopup && toDiscovered && t.toAccountId === toDiscovered.acc.id;
+        return samePair || sameAcc || sameWallet;
+      });
+      if (existingTransfer) duplicateTransferId = existingTransfer.id;
+    }
+
+    // لو وصلت رسالة شحن المحفظة بعد رسالة إيداع المحفظة، ندمجهما في تحويل واحد بدون تكرار
+    if (!duplicateTransferId && isWalletTopup && toDiscovered && amount > 0) {
+      const twinDeposit = state.transactions.find((t) =>
+        t.type === "income" &&
+        t.accountId === toDiscovered.acc.id &&
+        Math.abs(t.amount - amount) < 0.01 &&
+        Math.abs(new Date(t.date).getTime() - txDate.getTime()) <= 30 * 60 * 1000
+      );
+      if (twinDeposit) matchedTwinId = twinDeposit.id;
+    }
+
+    if (!duplicateTransferId && !matchedTwinId && type !== "transfer" && amount > 0) {
+      const oppType = type === "income" ? "expense" : "income";
+      const twin = state.transactions.find((t) => {
+        if (t.type !== oppType) return false;
+        if (Math.abs(t.amount - amount) >= 0.01) return false;
+        if (Math.abs(new Date(t.date).getTime() - txDate.getTime()) > 30 * 60 * 1000) return false;
+        const diffAcc = discovered && t.accountId && t.accountId !== discovered.acc.id;
+        const crossMatch = (fromLast4 && t.accountLast4 === fromLast4) || (toLast4 && t.accountLast4 === toLast4);
+        return diffAcc || crossMatch || (t.bank !== resolvedBankName);
+      });
+      if (twin) {
+        matchedTwinId = twin.id;
+        type = "transfer";
+      }
+    }
+
+    // 7) اسم الجهة النهائي
+    let merchant = rawMerchant || resolvedBankName;
+    if (isWalletTopup) {
+      merchant = `شحن محفظة ${detectedWallet}${accountLast4 ? ` (من *${accountLast4})` : ""}`;
+    } else if (type === "transfer" && fromLast4 && toLast4) {
+      merchant = `تحويل داخلي (*${fromLast4} ← *${toLast4})`;
+    }
+
+    // 8) التصنيف والذاكرة الذكية
     const normMerch = normalizeKey(merchant);
     let category = type === "income" ? "other_inc" : (type === "transfer" ? "transfer" : "other_exp");
     let needsReview = false;
     let matchedRule = null;
 
-    if (normMerch && state.learnedRules[normMerch]) {
-      matchedRule = state.learnedRules[normMerch];
-    } else {
-      for (const [key, rule] of Object.entries(state.learnedRules)) {
-        if (key.length >= 3 && (normMerch.includes(key) || lower.includes(key))) {
-          matchedRule = rule;
-          break;
+    if (type !== "transfer") {
+      if (normMerch && state.learnedRules[normMerch]) {
+        matchedRule = state.learnedRules[normMerch];
+      } else {
+        for (const [key, rule] of Object.entries(state.learnedRules)) {
+          if (key.length >= 3 && (normMerch.includes(key) || lower.includes(key))) {
+            matchedRule = rule;
+            break;
+          }
         }
       }
-    }
 
-    if (matchedRule) {
-      type = matchedRule.type;
-      category = matchedRule.category;
-      needsReview = false;
-    } else if (type === "income") {
-      let foundCat = null;
-      for (const cat of getAllIncomeCategories()) {
-        if ((cat.keywords || []).some((kw) => lower.includes(kw.toLowerCase()))) { foundCat = cat.id; break; }
-      }
-      if (foundCat) category = foundCat;
-      else { category = "other_inc"; needsReview = true; }
-    } else if (type === "expense") {
-      let foundCat = null;
-      for (const cat of getAllExpenseCategories()) {
-        if ((cat.keywords || []).some((kw) => lower.includes(kw.toLowerCase()) || normMerch.includes(kw.toLowerCase()))) { foundCat = cat.id; break; }
-      }
-      if (foundCat) category = foundCat;
-      else { category = "other_exp"; needsReview = true; }
-    }
-
-    let matchedTwinId = null;
-    if (type !== "transfer" && amount > 0) {
-      const oppType = type === "income" ? "expense" : "income";
-      const twin = state.transactions.find((t) =>
-        t.type === oppType &&
-        Math.abs(t.amount - amount) < 0.01 &&
-        Math.abs(new Date(t.date).getTime() - txDate.getTime()) <= 30 * 60 * 1000 &&
-        ((discovered && t.accountId && t.accountId !== discovered.acc.id) || (t.bank !== resolvedBankName))
-      );
-      if (twin) {
-        matchedTwinId = twin.id;
-        type = "transfer";
-        category = "transfer";
+      if (matchedRule) {
+        type = matchedRule.type;
+        category = matchedRule.category;
         needsReview = false;
+      } else if (type === "income") {
+        let foundCat = null;
+        for (const cat of getAllIncomeCategories()) {
+          if ((cat.keywords || []).some((kw) => lower.includes(kw.toLowerCase()) || normMerch.includes(kw.toLowerCase()))) {
+            foundCat = cat.id; break;
+          }
+        }
+        if (foundCat) category = foundCat;
+        else { category = "other_inc"; needsReview = true; }
+      } else if (type === "expense") {
+        let foundCat = null;
+        for (const cat of getAllExpenseCategories()) {
+          if ((cat.keywords || []).some((kw) => lower.includes(kw.toLowerCase()) || normMerch.includes(kw.toLowerCase()))) {
+            foundCat = cat.id; break;
+          }
+        }
+        if (foundCat) category = foundCat;
+        else { category = "other_exp"; needsReview = true; }
       }
     }
 
@@ -807,23 +1078,42 @@ function extractAccountLast4List(text) {
         id: uid(),
         type,
         amount,
+        foreignAmount,
         merchant,
         bank: resolvedBankName,
         accountName: discovered ? discovered.acc.name : "",
         accountLast4,
         accountId: discovered ? discovered.acc.id : null,
+        fromAccountId: fromDiscovered ? fromDiscovered.acc.id : null,
+        toAccountId: toDiscovered ? toDiscovered.acc.id : null,
+        fromLast4,
+        toLast4,
+        transferMoved: false,
         category,
         date: txDate.toISOString(),
         rawSms: rawText,
         needsReview,
         fingerprint
       },
-      matchedTwinId
+      matchedTwinId,
+      duplicateTransferId
     };
   }
 
-function applyBalanceEffect(tx, dir = 1) {
-    if (tx.type === "transfer") return;
+  function applyBalanceEffect(tx, dir = 1) {
+    if (tx.type === "transfer") {
+      if (tx.fromAccountId && tx.toAccountId && tx.fromAccountId !== tx.toAccountId) {
+        const fromFound = findAccountById(tx.fromAccountId);
+        const toFound = findAccountById(tx.toAccountId);
+        if (fromFound && toFound) {
+          fromFound.acc.balance = +(fromFound.acc.balance - tx.amount * dir).toFixed(2);
+          toFound.acc.balance = +(toFound.acc.balance + tx.amount * dir).toFixed(2);
+          tx.transferMoved = dir > 0;
+        }
+      }
+      return;
+    }
+
     const delta = (tx.type === "income" ? tx.amount : -tx.amount) * dir;
     const found = findAccountById(tx.accountId);
     if (found) {
@@ -834,9 +1124,14 @@ function applyBalanceEffect(tx, dir = 1) {
   }
 
   function ingestParsedSMS(rawText, sender = "", timestamp = null, { affectBalance = true, notify = true } = {}) {
-    const { tx, matchedTwinId } = parseSMS(rawText, sender, timestamp);
+    const { tx, matchedTwinId, duplicateTransferId } = parseSMS(rawText, sender, timestamp);
     if (tx.amount <= 0) return null;
     if (tx.fingerprint && state.transactions.some((t) => t.fingerprint === tx.fingerprint)) {
+      return null;
+    }
+
+    if (duplicateTransferId) {
+      saveState();
       return null;
     }
 
@@ -844,25 +1139,32 @@ function applyBalanceEffect(tx, dir = 1) {
       const twin = state.transactions.find((t) => t.id === matchedTwinId);
       if (twin) {
         if (affectBalance) applyBalanceEffect(twin, -1);
-        const twinFound = findAccountById(twin.accountId);
-        const curFound = findAccountById(tx.accountId);
-        if (affectBalance && twinFound && curFound && twinFound.acc.id !== curFound.acc.id) {
-          if (twin.type === "expense") {
-            twinFound.acc.balance = +(twinFound.acc.balance - tx.amount).toFixed(2);
-            curFound.acc.balance = +(curFound.acc.balance + tx.amount).toFixed(2);
-          } else {
-            curFound.acc.balance = +(curFound.acc.balance - tx.amount).toFixed(2);
-            twinFound.acc.balance = +(twinFound.acc.balance + tx.amount).toFixed(2);
-          }
-        }
+
+        const isTwinSource = twin.type === "expense";
+        const fromId = tx.fromAccountId || (isTwinSource ? twin.accountId : tx.accountId);
+        const toId = tx.toAccountId || (isTwinSource ? tx.accountId : twin.accountId);
+        const fromL4 = tx.fromLast4 || (isTwinSource ? twin.accountLast4 : tx.accountLast4);
+        const toL4 = tx.toLast4 || (isTwinSource ? tx.accountLast4 : twin.accountLast4);
+
         twin.type = "transfer";
         twin.category = "transfer";
         twin.needsReview = false;
+        twin.fromAccountId = fromId;
+        twin.toAccountId = toId;
+        twin.fromLast4 = fromL4;
+        twin.toLast4 = toL4;
+        twin.merchant = tx.merchant.startsWith("شحن محفظة")
+          ? tx.merchant
+          : (fromL4 && toL4 ? `تحويل داخلي (*${fromL4} ← *${toL4})` : twin.merchant);
+
+        if (affectBalance) applyBalanceEffect(twin, 1);
+        saveState();
+        if (notify) notifyTransaction(twin);
+        return twin;
       }
-    } else if (affectBalance) {
-      applyBalanceEffect(tx, 1);
     }
 
+    if (affectBalance) applyBalanceEffect(tx, 1);
     state.transactions.unshift(tx);
     state.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
@@ -2545,9 +2847,10 @@ $("btn-reset-all").onclick = () => {
       showToast("تمت إعادة ضبط التطبيق");
     };
 
-    const triggerAutoSync = () => {
+const triggerAutoSync = () => {
       if (state.onboarded && document.visibilityState !== "hidden") {
         syncFromNetlifyInbox(true);
+        syncPushSubscriptionSilently();
       }
     };
 
@@ -2576,12 +2879,13 @@ $("btn-reset-all").onclick = () => {
     applyTheme();
     bindEvents();
 
-    if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator) {
       try {
         swReg = await navigator.serviceWorker.register("/sw.js");
         navigator.serviceWorker.addEventListener("message", (ev) => {
           if (ev.data && ev.data.type === "MIZAN_SYNC_NOW") syncFromNetlifyInbox(true);
         });
+        syncPushSubscriptionSilently();
       } catch {}
     }
 
