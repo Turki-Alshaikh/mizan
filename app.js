@@ -105,7 +105,11 @@
       customCategories: [], // [{ id, label, type: "expense"|"income", icon, keywords: [] }]
       transactions: [],
       commitments: [], // [{ id, kind: "expense"|"income", title, amount, day, paidMonths: [], receivedMonths: [], depositAccountId }]
-      learnedRules: {}
+      learnedRules: {},
+      geminiApiKey: "",
+      geminiModel: "gemini-3.5-flash-lite",
+      geminiAutoClassify: true,
+      lastAiReport: null
     };
   }
 
@@ -1050,6 +1054,9 @@ const DIGITAL_WALLETS = [
         type = matchedRule.type;
         category = matchedRule.category;
         needsReview = false;
+        if (matchedRule.cleanName && matchedRule.cleanName.length >= 2) {
+          merchant = matchedRule.cleanName;
+        }
       } else if (type === "income") {
         let foundCat = null;
         for (const cat of getAllIncomeCategories()) {
@@ -1168,6 +1175,9 @@ const DIGITAL_WALLETS = [
     state.transactions.unshift(tx);
     state.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
+if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
+      scheduleAiAutoClassify();
+    }
     if (notify) notifyTransaction(tx);
     return tx;
   }
@@ -1353,7 +1363,307 @@ const DIGITAL_WALLETS = [
       if (btn) btn.classList.remove("spin");
     }
   }
+// ---------------- محرك الذكاء الاصطناعي (Gemini API المجاني — من جهاز المستخدم مباشرة) ----------------
+  const GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
 
+  function stripJsonFences(text) {
+    return String(text || "")
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+  }
+
+  function formatAiHtml(text) {
+    return esc(String(text || "").trim())
+      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+      .replace(/^\s*[\*\-]\s+/gm, "• ")
+      .replace(/\n/g, "<br/>");
+  }
+
+  async function callGeminiAPI(prompt, { jsonMode = false, modelOverride = null, apiKeyOverride = null } = {}) {
+    const apiKey = (apiKeyOverride ?? state.geminiApiKey ?? "").trim();
+    if (!apiKey) throw new Error("لم يتم إدخال مفتاح Gemini API");
+
+    const preferred = modelOverride || state.geminiModel || "gemini-3.5-flash-lite";
+    const modelsToTry = [preferred, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== preferred)];
+
+    let lastError = "تعذّر الاتصال بـ Gemini";
+    for (const model of modelsToTry) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const body = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: jsonMode ? 0.15 : 0.55,
+          ...(jsonMode ? { responseMimeType: "application/json" } : {})
+        }
+      };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(body)
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+        if (text) return { text, model };
+      }
+
+      let errMsg = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error?.message) errMsg = errJson.error.message;
+      } catch {}
+      lastError = errMsg;
+
+      // إذا المفتاح غير صحيح (400/401/403) نوقف المحاولات فوراً
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        throw new Error(errMsg);
+      }
+      // في حالة 404 أو 429 نجرب النموذج البديل تلقائياً
+    }
+
+    throw new Error(lastError);
+  }
+
+  let aiClassifyTimer = null;
+  let isAiClassifying = false;
+
+  function scheduleAiAutoClassify() {
+    if (!state.geminiApiKey || !state.geminiAutoClassify) return;
+    clearTimeout(aiClassifyTimer);
+    aiClassifyTimer = setTimeout(() => {
+      aiClassifyPendingTransactions(true);
+    }, 1500);
+  }
+
+  async function aiClassifyPendingTransactions(silent = false) {
+    if (!state.geminiApiKey) {
+      if (!silent) showToast("أضف مفتاح Gemini المجاني من الإعدادات أولاً");
+      return;
+    }
+    if (isAiClassifying) return;
+
+    const pending = state.transactions.filter((t) => t.needsReview && t.type !== "transfer");
+    if (pending.length === 0) {
+      if (!silent) showToast("جميع عملياتك مصنّفة بالفعل");
+      return;
+    }
+
+    // نجمع المتاجر الفريدة فقط (بدون إرسال نص الرسالة البنكية أو أرقام الحسابات)
+    const uniqueMap = new Map();
+    pending.forEach((t) => {
+      const k = normalizeKey(t.merchant);
+      if (k && !uniqueMap.has(k)) {
+        uniqueMap.set(k, { key: k, merchant: t.merchant, type: t.type, amount: t.amount });
+      }
+    });
+    const batch = Array.from(uniqueMap.values()).slice(0, 20);
+    if (batch.length === 0) return;
+
+    isAiClassifying = true;
+    const btn = $("btn-ai-classify-pending");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "جاري تحليل المتاجر عبر Gemini AI...";
+    }
+
+    try {
+      const expCats = getAllExpenseCategories().map((c) => `${c.id}: ${c.label}`).join(" | ");
+      const incCats = getAllIncomeCategories().map((c) => `${c.id}: ${c.label}`).join(" | ");
+
+      const prompt = [
+        "أنت مصنّف معاملات مالية خبير بأسماء المتاجر ونقاط البيع في السعودية والخليج.",
+        "صنّف كل عنصر في القائمة التالية بدقة واختر المعرّف (category) الأنسب فقط من القوائم المتاحة.",
+        `فئات المصاريف (type=expense): ${expCats}`,
+        `فئات الدخل (type=income): ${incCats}`,
+        "إذا كانت الجهة محفظة رقمية سعودية (مثل Barq, STC Pay, Urpay, Tiqmo, D360) فاجعل type=transfer و category=transfer.",
+        "اقترح أيضاً cleanName وهو اسم عربي أو واضح ومختصر للمتجر (مثلاً ALANOUD M -> مطعم أو متجر العنود، أو اتركه نفس الاسم إذا كان واضحاً).",
+        "أرجع مصفوفة JSON صالحة فقط بدون أي شرح، بهذا الشكل:",
+        '[{"key":"...","type":"expense|income|transfer","category":"category_id","cleanName":"..."}]',
+        "العناصر:",
+        JSON.stringify(batch)
+      ].join("\n");
+
+      const { text } = await callGeminiAPI(prompt, { jsonMode: true });
+      const results = JSON.parse(stripJsonFences(text));
+      if (!Array.isArray(results)) throw new Error("صيغة رد غير متوقعة");
+
+      const validExpIds = new Set(getAllExpenseCategories().map((c) => c.id));
+      const validIncIds = new Set(getAllIncomeCategories().map((c) => c.id));
+      let updatedCount = 0;
+
+      results.forEach((item) => {
+        if (!item || !item.key) return;
+        const k = normalizeKey(item.key);
+        const type = ["expense", "income", "transfer"].includes(item.type) ? item.type : "expense";
+        let cat = String(item.category || "");
+        if (type === "transfer") cat = "transfer";
+        else if (type === "expense" && !validExpIds.has(cat)) cat = "other_exp";
+        else if (type === "income" && !validIncIds.has(cat)) cat = "other_inc";
+
+        // إذا ظل غير مصنف نتركه للمستخدم بدلاً من فرض تصنيف خاطئ
+        if (cat === "other_exp" || cat === "other_inc") return;
+
+        const cleanName = String(item.cleanName || "").trim();
+        state.learnedRules[k] = {
+          label: cleanName || (uniqueMap.get(k)?.merchant || k),
+          cleanName: cleanName || "",
+          type,
+          category: cat,
+          byAi: true
+        };
+
+        state.transactions.forEach((tx) => {
+          if (tx.needsReview && normalizeKey(tx.merchant) === k) {
+            applyBalanceEffect(tx, -1);
+            tx.type = type;
+            tx.category = cat;
+            tx.needsReview = false;
+            if (cleanName && cleanName.length >= 2) {
+              tx.rawMerchant = tx.rawMerchant || tx.merchant;
+              tx.merchant = cleanName;
+            }
+            applyBalanceEffect(tx, 1);
+            updatedCount++;
+          }
+        });
+      });
+
+      if (updatedCount > 0) {
+        saveState();
+        renderAll();
+        showToast(`صنّف Gemini ${updatedCount} عملية وحفظها في ذاكرتك`);
+      } else if (!silent) {
+        showToast("لم يتمكن Gemini من الجزم بنوع هذه المتاجر، صنّفها يدوياً لمرة واحدة");
+      }
+    } catch (err) {
+      if (!silent) showToast(`خطأ Gemini: ${err.message}`);
+    } finally {
+      isAiClassifying = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "تصنيف جميع المتاجر المجهولة تلقائياً عبر Gemini AI";
+      }
+    }
+  }
+
+  function buildAnonymizedFinanceContext() {
+    const f = computeFinancials();
+    const now = new Date();
+    const monthExp = state.transactions.filter((t) => t.type === "expense" && isSameMonth(new Date(t.date), now));
+    const catTotals = {};
+    const merchTotals = {};
+
+    monthExp.forEach((t) => {
+      const catLabel = getCategoryInfo("expense", t.category).label;
+      catTotals[catLabel] = +( (catTotals[catLabel] || 0) + t.amount ).toFixed(2);
+      const m = t.merchant || "متجر";
+      if (!merchTotals[m]) merchTotals[m] = { total: 0, count: 0 };
+      merchTotals[m].total = +(merchTotals[m].total + t.amount).toFixed(2);
+      merchTotals[m].count += 1;
+    });
+
+    const topMerchants = Object.entries(merchTotals)
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 8)
+      .map(([name, info]) => ({ name, total: info.total, count: info.count }));
+
+    const recentSummary = state.transactions.slice(0, 15).map((t) => ({
+      type: t.type,
+      merchant: t.merchant,
+      category: getCategoryInfo(t.type, t.category).label,
+      amount: t.amount,
+      date: t.date.slice(0, 10)
+    }));
+
+    return {
+      mode: state.mode === "salary" ? `راتب شهري (يوم ${state.salaryDay})` : "أعمال حرة",
+      daysLeftInCycle: f.daysLeft,
+      totalBalance: f.totalBalance,
+      unpaidCommitments: f.unpaidCommitments,
+      upcomingFixedIncome: f.upcomingRecurringIncome,
+      spendablePool: f.spendablePool,
+      dailyLimit: +f.dailyLimit.toFixed(2),
+      spentToday: +f.spentToday.toFixed(2),
+      remainingToday: +f.remainingToday.toFixed(2),
+      monthIncome: +f.monthIncome.toFixed(2),
+      monthExpense: +f.monthExpense.toFixed(2),
+      avgDailySpend: +f.avgDailySpend.toFixed(2),
+      projectedAtNextCycle: +f.projectedBalanceAtNextMonth.toFixed(2),
+      categoriesThisMonth: catTotals,
+      topMerchantsThisMonth: topMerchants,
+      recentTransactions: recentSummary
+    };
+  }
+
+  async function runAiFinancialReport() {
+    if (!state.geminiApiKey) return showToast("أضف مفتاح Gemini المجاني من الإعدادات أولاً");
+    const btn = $("btn-ai-analyze-month");
+    const out = $("ai-analysis-output");
+    btn.disabled = true;
+    btn.textContent = "جاري تحليل بياناتك المالية...";
+
+    try {
+      const ctx = buildAnonymizedFinanceContext();
+      const prompt = [
+        "أنت مستشار مالي شخصي ذكي داخل تطبيق «ميزان» لمستخدم في السعودية (العملة: ريال سعودي).",
+        "قدّم تحليلاً عملياً ومباشراً ومختصراً باللهجة العربية الواضحة بناءً على الأرقام التالية فقط:",
+        "1. **تشخيص سريع:** حالة الميزانية الحالية وهل المستخدم بأمان لنهاية الدورة.",
+        "2. **أبرز نقاط التسرب:** حدّد أكثر فئات أو متاجر تستهلك السيولة بالأرقام.",
+        "3. **خطة عملية فورية:** 3 خطوات رقمية محددة لزيادة الفائض قبل الشهر القادم.",
+        "تجنب المقدمات الطويلة واجعل الإجابة مركّزة ومرتبة بنقاط واضحة.",
+        "البيانات:",
+        JSON.stringify(ctx)
+      ].join("\n");
+
+      const { text } = await callGeminiAPI(prompt, { jsonMode: false });
+      state.lastAiReport = { text, at: new Date().toISOString() };
+      saveState();
+      out.innerHTML = formatAiHtml(text);
+      out.classList.remove("hidden");
+    } catch (err) {
+      showToast(`تعذّر التحليل: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "تحديث التحليل المالي الآن";
+    }
+  }
+
+  async function askMizanAi(question) {
+    const q = String(question || "").trim();
+    if (!q) return showToast("اكتب سؤالك أولاً");
+    if (!state.geminiApiKey) return showToast("أضف مفتاح Gemini المجاني من الإعدادات أولاً");
+
+    const btn = $("btn-ai-ask");
+    const ans = $("ai-ask-answer");
+    btn.disabled = true;
+    btn.textContent = "...";
+    ans.innerHTML = `<span style="color:var(--text-2);">جاري حساب الإجابة بناءً على أرقامك...</span>`;
+    ans.classList.remove("hidden");
+
+    try {
+      const ctx = buildAnonymizedFinanceContext();
+      const prompt = [
+        "أنت مساعد تطبيق «ميزان» المالي. أجب على سؤال المستخدم بإجابة مباشرة، واقعية، ومبنية على أرقامه الفعلية (العملة: ريال سعودي) في 4 إلى 6 أسطر كحد أقصى.",
+        `سؤال المستخدم: ${q}`,
+        `بيانات المستخدم الحالية: ${JSON.stringify(ctx)}`
+      ].join("\n");
+
+      const { text } = await callGeminiAPI(prompt, { jsonMode: false });
+      ans.innerHTML = formatAiHtml(text);
+    } catch (err) {
+      ans.innerHTML = `<span style="color:var(--danger);">تعذّر الإجابة: ${esc(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "اسأل";
+    }
+  }
   // ---------------- التشفير Zero-Knowledge ----------------
   async function deriveAesKey(password, salt) {
     const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
@@ -1537,6 +1847,8 @@ const flatAccs = getAllFlatAccounts();
     } else {
       pendingSec.classList.remove("hidden");
       $("pending-count").textContent = pending.length;
+      const aiBtn = $("btn-ai-classify-pending");
+      if (aiBtn) aiBtn.classList.toggle("hidden", !state.geminiApiKey);
       $("pending-review-list").innerHTML = pending.slice(0, 4).map((t) => {
         const isInc = t.type === "income";
         const quickCats = isInc
@@ -1658,6 +1970,13 @@ const flatAccs = getAllFlatAccounts();
 
   function renderAnalytics() {
     const f = computeFinancials();
+    const hasGemini = Boolean(state.geminiApiKey);
+    $("ai-locked-box").classList.toggle("hidden", hasGemini);
+    $("ai-active-box").classList.toggle("hidden", !hasGemini);
+    if (hasGemini && state.lastAiReport && state.lastAiReport.text) {
+      $("ai-analysis-output").innerHTML = formatAiHtml(state.lastAiReport.text);
+      $("ai-analysis-output").classList.remove("hidden");
+    }
     const now = new Date();
     const monthExp = state.transactions.filter((t) => t.type === "expense" && isSameMonth(new Date(t.date), now));
     const totalExp = monthExp.reduce((s, t) => s + t.amount, 0);
@@ -1951,7 +2270,12 @@ const flatAccs = getAllFlatAccounts();
 
     $("pin-status-text").textContent = state.pinHash ? "مفعّل (يحمي التطبيق عند الفتح)" : "غير مفعّل";
     $("btn-toggle-pin").textContent = state.pinHash ? "إلغاء القفل" : "تعيين رمز";
-
+const hasGeminiKey = Boolean(state.geminiApiKey);
+    $("set-gemini-key").value = state.geminiApiKey || "";
+    $("set-gemini-model").value = state.geminiModel || "gemini-3.5-flash-lite";
+    $("set-gemini-auto").checked = state.geminiAutoClassify !== false;
+    $("gemini-status-badge").textContent = hasGeminiKey ? "مربوط ومفعّل" : "غير مربوط";
+    $("gemini-status-badge").className = `badge ${hasGeminiKey ? "badge-brand" : ""}`;
     const rules = Object.entries(state.learnedRules);
     const rulesEl = $("learned-rules-list");
     if (rules.length === 0) {
@@ -2754,7 +3078,78 @@ const flatAccs = getAllFlatAccounts();
         showToast("تم حفظ ملف الاستعادة — بياناتك ستتحدث تلقائياً بعد كل عملية");
       } catch {}
     };
+// أزرار الذكاء الاصطناعي (Gemini API المجاني)
+    $("btn-ai-classify-pending").onclick = () => aiClassifyPendingTransactions(false);
+    $("btn-ai-analyze-month").onclick = runAiFinancialReport;
+    $("btn-ai-ask").onclick = () => {
+      askMizanAi($("ai-ask-input").value);
+    };
+    $("ai-ask-input").onkeydown = (e) => {
+      if (e.key === "Enter") askMizanAi($("ai-ask-input").value);
+    };
+    $("ai-quick-prompts").querySelectorAll("[data-ai-q]").forEach((btn) => {
+      btn.onclick = () => {
+        $("ai-ask-input").value = btn.dataset.aiQ;
+        askMizanAi(btn.dataset.aiQ);
+      };
+    });
+    $("btn-go-ai-settings").onclick = () => {
+      document.querySelector('.tab-btn[data-tab="settings"]')?.click();
+      setTimeout(() => $("set-gemini-key")?.focus(), 250);
+    };
 
+    $("btn-toggle-gemini-vis").onclick = () => {
+      const inp = $("set-gemini-key");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      $("btn-toggle-gemini-vis").textContent = isPass ? "إخفاء" : "إظهار";
+    };
+
+    $("btn-save-gemini").onclick = async () => {
+      const key = $("set-gemini-key").value.trim();
+      const model = $("set-gemini-model").value;
+      const auto = $("set-gemini-auto").checked;
+
+      if (!key) {
+        state.geminiApiKey = "";
+        state.geminiModel = model;
+        state.geminiAutoClassify = auto;
+        saveState();
+        renderAll();
+        return showToast("تم إزالة مفتاح Gemini");
+      }
+
+      const btn = $("btn-save-gemini");
+      btn.disabled = true;
+      btn.textContent = "جاري اختبار المفتاح...";
+      try {
+        const { model: usedModel } = await callGeminiAPI("أجب بكلمة واحدة: جاهز", {
+          jsonMode: false,
+          modelOverride: model,
+          apiKeyOverride: key
+        });
+        state.geminiApiKey = key;
+        state.geminiModel = usedModel;
+        state.geminiAutoClassify = auto;
+        saveState();
+        renderAll();
+        showToast(`تم الربط بنجاح (${usedModel})`);
+        if (auto) scheduleAiAutoClassify();
+      } catch (err) {
+        showToast(`المفتاح لم يعمل: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ واختبار الاتصال";
+      }
+    };
+
+    $("btn-clear-gemini").onclick = () => {
+      state.geminiApiKey = "";
+      state.lastAiReport = null;
+      saveState();
+      renderAll();
+      showToast("تم حذف مفتاح Gemini");
+    };
     // النسخ الاحتياطي المشفر والاستعادة الذكية
     $("btn-export-enc").onclick = () => {
       pendingBackupAction = "export";
