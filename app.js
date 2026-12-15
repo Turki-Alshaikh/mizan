@@ -109,7 +109,7 @@
       commitments: [], // [{ id, kind: "expense"|"income", title, amount, day, paidMonths: [], receivedMonths: [], depositAccountId }]
       learnedRules: {},
       geminiApiKey: "",
-      geminiModel: "gemini-2.5-flash",
+      geminiModel: "gemini-3.5-flash-lite",
       geminiAutoClassify: true,
       lastAiReport: null
     };
@@ -201,8 +201,8 @@
       }
       merged.banks = normalizeBanksStructure(merged.banks);
       if (!merged.vaultKey) merged.vaultKey = generateSecretKey();
-      const validModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-      if (!validModels.includes(merged.geminiModel)) merged.geminiModel = "gemini-2.5-flash";
+      const validModels = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
+      if (!validModels.includes(merged.geminiModel)) merged.geminiModel = "gemini-3.5-flash-lite";
       return merged;
     } catch {
       return defaultState();
@@ -1576,7 +1576,7 @@ function computeFinancials() {
     }
   }
 // ---------------- محرك الذكاء الاصطناعي (Gemini API المجاني — من جهاز المستخدم مباشرة) ----------------
-const GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+const GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
 
   function stripJsonFences(text) {
     return String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
@@ -1602,7 +1602,7 @@ const GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "ge
     const apiKey = (apiKeyOverride ?? state.geminiApiKey ?? "").trim();
     if (!apiKey) throw new Error("لم يتم إدخال مفتاح Gemini API");
 
-    const preferred = modelOverride || state.geminiModel || "gemini-2.5-flash";
+    const preferred = modelOverride || state.geminiModel || "gemini-3.5-flash-lite";
     const modelsToTry = [preferred, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== preferred)];
 
     let lastError = "تعذّر الاتصال بـ Gemini";
@@ -2631,7 +2631,7 @@ function renderAll() {
     $("btn-toggle-pin").textContent = state.pinHash ? "إلغاء القفل" : "تعيين رمز";
 const hasGeminiKey = Boolean(state.geminiApiKey);
     $("set-gemini-key").value = state.geminiApiKey || "";
-    $("set-gemini-model").value = state.geminiModel || "gemini-2.5-flash";
+    $("set-gemini-model").value = state.geminiModel || "gemini-3.5-flash-lite";
     $("set-gemini-auto").checked = state.geminiAutoClassify !== false;
     $("gemini-status-badge").textContent = hasGeminiKey ? "مربوط ومفعّل" : "غير مربوط";
     $("gemini-status-badge").className = `badge ${hasGeminiKey ? "badge-brand" : ""}`;
