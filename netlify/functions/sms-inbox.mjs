@@ -122,12 +122,18 @@ function quickParseForPush(rawText, sender = "") {
   const clean = cleanInvisibleChars(toWesternDigits(String(rawText || ""))).trim();
   const lower = clean.toLowerCase();
 
-  // استبعاد رسائل التحقق (OTP) التي لا تمثل عمليات مالية
+  // تجاهل رموز OTP وإشعارات الاسترداد المعلّقة من الوسطاء (تُحسب من رسالة البنك الرسمية فقط)
   const isOtpOnly = /(?:رمز\s*(?:التحقق|تأكيد|مؤقت|سري)|كلمة\s*المرور|verification\s*code|one[\-\s]?time\s*password|\botp\b)/i.test(lower)
-    && !/(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|مبلغ|purchase|debit|credit)/i.test(lower);
-  if (isOtpOnly) return { amount: 0, ignored: true };
+    && !/(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|مبلغ|استرجاع|purchase|debit|credit|refund)/i.test(lower);
+  const isIntermediaryRefund =
+    /(?:تمت\s*معالجة\s*[إا]ستردادك|و[إا]عادته\s*[إا]لى\s*بطاقتك|سيظهر\s*المبلغ\s*في\s*حسابك\s*خلال|حسب\s*البنك\s*الخاص\s*بك|refund\s*(?:has\s*been\s*)?processed)/i.test(clean);
+  const isOfficialBankRefund =
+    /استرجاع\s*عملية/i.test(clean) && /(?:بطاقة\s*[:\-]|التاجر\s*[:\-]|عبر\s*[:\-]?\d{4})/i.test(clean);
 
-  // فصل الرصيد المتاح قبل استخراج مبلغ العملية
+  if (isOtpOnly || (isIntermediaryRefund && !isOfficialBankRefund)) {
+    return { amount: 0, ignored: true };
+  }
+
   let textWithoutBalance = clean;
   const balMatch = clean.match(
     /(?:الرصيد(?:\s*المتاح|\s*الحالي)?|رصيد(?:\s*المحفظة)?|balance|avail\.?\s*bal)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
@@ -148,51 +154,53 @@ function quickParseForPush(rawText, sender = "") {
   const amountPatterns = [
     /\(\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|sr|ريال|ر\.س)\s*\)/i,
     /\(\s*(?:sar|sr|ريال|ر\.س)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*\)/i,
-    /(?:بـ\s*)?(?:sar\b|sr\b|ر\.س|ريال)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
+    /(?:بـ?\s*[:\-]?\s*)?(?:sar\b|sr\b|ر\.س|ريال)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
     /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar\b|sr\b|ريال|ر\.س)/i,
     /(?:مبلغ|بمبلغ|قيمة|amount)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
-    /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|purchase|debit|credit)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
+    /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|استرجاع|purchase|debit|credit|refund)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
   ];
   for (const rgx of amountPatterns) {
     const m = textWithoutBalance.match(rgx);
     if (m && m[1]) {
       const val = parseFloat(m[1].replace(/,/g, ""));
-      if (val > 0) {
-        amount = val;
-        break;
-      }
+      if (val > 0) { amount = val; break; }
     }
   }
   if (amount <= 0) return { amount: 0, ignored: true };
 
-  // استخراج أرقام الحسابات للمطابقة في التحويلات الداخلية
   let fromLast4 = "";
   let toLast4 = "";
+  let cardLast4 = "";
+
+  const cardMatch = textWithoutBalance.match(/(?:عبر|بطاقة|البطاقة)\s*[:\-]?\s*[*#xX]*(\d{4})(?:\s*;|\b)/i);
+  if (cardMatch && cardMatch[1] && !isLikelyYear4(cardMatch[1])) cardLast4 = cardMatch[1];
+
   const fromMatch = textWithoutBalance.match(/(?:^|\s)(?:من|from)\s*[:\-]?\s*[*#xX]*(\d{4})(?:\s*;|\b)/i);
   if (fromMatch && fromMatch[1] && !isLikelyYear4(fromMatch[1])) fromLast4 = fromMatch[1];
 
-  const toMatches = [...textWithoutBalance.matchAll(/(?:^|\s)(?:إلى|الى|لـ|لحساب|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi)];
+  const toMatches = [...textWithoutBalance.matchAll(/(?:^|\s)(?:إلى|الى|لـ|ل\s*[:\-]|لحساب|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi)];
   for (const m of toMatches) {
-    if (m[1] && !isLikelyYear4(m[1])) {
-      toLast4 = m[1];
-      break;
-    }
+    if (m[1] && !isLikelyYear4(m[1])) { toLast4 = m[1]; break; }
   }
 
-  const isIncomeCue = /(?:حوالة\s+(?:محلية\s+|داخلية\s+)?واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
+  const isRefundCue = /(?:استرجاع\s*عملية|استرداد|عكس\s*عملية|إلغاء\s*عملية|الغاء\s*عملية|refund|reversal)/i.test(clean);
+  const isWalletAddFunds = /^[إا]ضافة\s*[أا]موال/i.test(clean) && Boolean(cardLast4);
+  const isIncomeCue = /(?:حوالة\s+(?:محلية\s+|داخلية\s+)?واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming)/i.test(lower);
   const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة\s+صادرة|نقاط\s+البيع|نقاط\s+بيع|مدى|apple\s*pay|ابل\s*باي|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
 
   let type = "expense";
-  if (isIncomeCue && !isExpenseCue) type = "income";
-  if (isExpenseCue && !isIncomeCue) type = "expense";
+  if (isRefundCue) type = "refund";
+  else if (isWalletAddFunds) type = "transfer";
+  else if (isIncomeCue && !isExpenseCue) type = "income";
+  else if (isExpenseCue && !isIncomeCue) type = "expense";
 
   const merchant = extractMerchant(textWithoutBalance) || sender.trim() || "عملية بنكية";
   const detectedWallet = type === "expense" ? detectTargetWallet(merchant) : null;
-  const isBarqSender = /فيزا\s*[0-9]+/.test(clean) && /رصيد\s*[0-9]+/.test(clean);
-  const isWalletTopup = Boolean(detectedWallet && !(detectedWallet === "برق Barq" && isBarqSender));
+  const isWalletPosSms = /(?:فيزا|مدى)\s*[0-9]+/.test(clean) && /رصيد\s*[0-9]+/.test(clean);
+  const isWalletTopup = Boolean(isWalletAddFunds || (detectedWallet && !isWalletPosSms));
   const isExplicitTransfer = TRANSFER_CUES.some((cue) => lower.includes(cue));
 
-  if (isExplicitTransfer || isWalletTopup) type = "transfer";
+  if (type !== "refund" && (isExplicitTransfer || isWalletTopup)) type = "transfer";
 
   return {
     amount,
@@ -200,9 +208,10 @@ function quickParseForPush(rawText, sender = "") {
     type,
     merchant,
     isWalletTopup,
-    detectedWallet,
+    detectedWallet: detectedWallet || (isWalletAddFunds ? DIGITAL_WALLETS[0].name : null),
     fromLast4,
     toLast4,
+    cardLast4,
     ignored: false
   };
 }
@@ -272,7 +281,7 @@ async function buildAlertsAndUpdateBudget(store, budgetKey, recentKey, parsed) {
   let reversedPreviousExpense = false;
   let reversedPreviousIncome = false;
 
-  if (parsed.type !== "transfer") {
+  if (parsed.type !== "transfer" && parsed.type !== "refund") {
     const oppType = parsed.type === "income" ? "expense" : "income";
     const twinIdx = recent.findIndex((r) => {
       if (r.type !== oppType) return false;
@@ -336,6 +345,9 @@ async function buildAlertsAndUpdateBudget(store, budgetKey, recentKey, parsed) {
     if (effectiveType === "expense") {
       spentToday = +(spentToday + parsed.amount).toFixed(2);
       spendablePool = Math.max(0, +(spendablePool - parsed.amount).toFixed(2));
+    } else if (effectiveType === "refund") {
+      spentToday = Math.max(0, +(spentToday - parsed.amount).toFixed(2));
+      spendablePool = +(spendablePool + parsed.amount).toFixed(2);
     } else if (effectiveType === "income") {
       spendablePool = +(spendablePool + parsed.amount).toFixed(2);
       dailyLimit = +((spendablePool + spentToday) / daysLeft).toFixed(2);
@@ -363,6 +375,18 @@ async function buildAlertsAndUpdateBudget(store, budgetKey, recentKey, parsed) {
         tag: `mizan-tr-${nowMs}`
       });
     }
+    return alerts;
+  }
+
+  if (effectiveType === "refund") {
+    const body = budget
+      ? `رجع المبلغ لرصيدك — باقي لك اليوم ${formatRiyal(budget.remainingToday)} ريال`
+      : "تم تسجيل الاسترجاع وإضافته للرصيد";
+    alerts.push({
+      title: `استرجاع +${amt} ريال · ${parsed.merchant}`,
+      body,
+      tag: `mizan-ref-${nowMs}`
+    });
     return alerts;
   }
 

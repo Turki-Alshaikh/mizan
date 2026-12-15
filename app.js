@@ -34,7 +34,9 @@
     moon: `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`,
     edit: `<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>`,
     trash: `<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>`,
-    card: `<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/>`
+    card: `<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/>`,
+    refund: `<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/>`,
+    eyeOff: `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`
   };
 
   function iconSvg(name, size = 19) {
@@ -45,23 +47,23 @@
   const PICKABLE_ICONS = ["utensils", "coffee", "cart", "fuel", "heart", "receipt", "bag", "health", "plane", "dumbbell", "gift", "laptop", "gem", "briefcase", "building", "wallet", "sparkles", "card"];
 
   const BASE_EXPENSE_CATEGORIES = [
-{ id: "restaurants", label: "المطاعم", icon: "utensils", keywords: ["مطعم", "شاورما", "برجر", "بيك", "البيك", "ماك", "هرفي", "كنتاكي", "بيتزا", "دومينوز", "مندي", "مضغوط", "بخاري", "كودو", "هنجرستيشن", "جاهز", "كيتا", "تويو", "hungerstation", "jahez", "keeta", "mcdonald", "kfc", "burger", "pizza", "dominos", "restaurant", "shawarma", "albaik"] },
-    { id: "coffee", label: "كوفي ومشروبات", icon: "coffee", keywords: ["كوفي", "قهوة", "مقهى", "ستاربكس", "هاف مليون", "بارنز", "عنوان القهوة", "دانكن", "تيم هورتنز", "كافيه", "v60", "coffee", "cafe", "starbucks", "half million", "barns", "dunkin", "espresso", "roastery"] },
-    { id: "groceries", label: "بقالة ومقاضي", icon: "cart", keywords: ["تموينات", "بقالة", "سوبرماركت", "بنده", "العثيم", "الدانوب", "التميمي", "كارفور", "لولو", "بن داود", "ميد", "panda", "othaim", "danube", "tamimi", "carrefour", "lulu", "market", "supermarket"] },
-    { id: "fuel", label: "بنزين وسيارة", icon: "fuel", keywords: ["محطة", "وقود", "بنزين", "الدريس", "ساسكو", "بترومين", "أرامكو", "مغسلة", "قطع غيار", "صيانة", "أومكو", "aldrees", "sasco", "petromin", "fuel", "station", "oil", "auto"] },
-    { id: "charity", label: "صدقة وتبرعات", icon: "heart", keywords: ["صدقة", "إحسان", "احسان", "جمعية", "تبرع", "وقف", "فرجت", "ehsan", "ihsan", "charity", "donation"] },
-    { id: "bills", label: "فواتير واشتراكات", icon: "receipt", keywords: ["كهرباء", "مياه", "اتصالات", "موبايلي", "زين", "سداد", "أبل", "نتفلكس", "سلة", "stc", "mobily", "zain", "apple.com", "netflix", "sadad", "electricity", "water", "google", "openai"] },
-    { id: "shopping", label: "تسوق", icon: "bag", keywords: ["أمازون", "نون", "شي ان", "جرير", "اكسترا", "ايكيا", "سنتربوينت", "amazon", "noon", "shein", "jarir", "extra", "ikea", "store", "mall"] },
-    { id: "health", label: "صحة وصيدلية", icon: "health", keywords: ["صيدلية", "النهدي", "الدواء", "مستشفى", "عيادة", "مختبر", "nahdi", "aldawaa", "pharmacy", "clinic", "hospital"] },
-    { id: "transport", label: "مواصلات وسفر", icon: "plane", keywords: ["أوبر", "كريم", "بولت", "طيران", "الخطوط", "فلاي", "أديل", "ناس", "فندق", "uber", "careem", "bolt", "flyadeal", "flynas", "saudia", "airbnb", "hotel"] },
-    { id: "other_exp", label: "غير مصنف", icon: "tag", keywords: [] }
+    { id: "restaurants", label: "مطاعم", icon: "utensils", color: "#D96B43", keywords: ["مطعم", "شاورما", "برجر", "بيك", "البيك", "ماك", "هرفي", "كنتاكي", "بيتزا", "دومينوز", "مندي", "مضغوط", "بخاري", "كودو", "هنجرستيشن", "جاهز", "كيتا", "تويو", "hungerstation", "jahez", "keeta", "mcdonald", "kfc", "burger", "pizza", "dominos", "restaurant", "shawarma", "albaik"] },
+    { id: "coffee", label: "مقاهي", icon: "coffee", color: "#7C5CFC", keywords: ["كوفي", "قهوة", "مقهى", "ستاربكس", "هاف مليون", "بارنز", "عنوان القهوة", "دانكن", "تيم هورتنز", "كافيه", "v60", "coffee", "cafe", "starbucks", "half million", "barns", "dunkin", "espresso", "roastery"] },
+    { id: "groceries", label: "بقالة", icon: "cart", color: "#2F9E5B", keywords: ["تموينات", "بقالة", "سوبرماركت", "بنده", "العثيم", "الدانوب", "التميمي", "كارفور", "لولو", "بن داود", "ميد", "panda", "othaim", "danube", "tamimi", "carrefour", "lulu", "market", "supermarket"] },
+    { id: "fuel", label: "نقل وبنزين", icon: "fuel", color: "#2D7D6F", keywords: ["محطة", "وقود", "بنزين", "الدريس", "ساسكو", "بترومين", "أرامكو", "مغسلة", "قطع غيار", "صيانة", "أومكو", "aldrees", "sasco", "petromin", "fuel", "station", "oil", "auto"] },
+    { id: "charity", label: "صدقة وتبرعات", icon: "heart", color: "#E11D48", keywords: ["صدقة", "إحسان", "احسان", "جمعية", "تبرع", "وقف", "فرجت", "ehsan", "ihsan", "charity", "donation"] },
+    { id: "bills", label: "فواتير واشتراكات", icon: "receipt", color: "#5C6BC0", keywords: ["كهرباء", "مياه", "اتصالات", "موبايلي", "زين", "سداد", "أبل", "نتفلكس", "سلة", "stc", "mobily", "zain", "apple.com", "netflix", "sadad", "electricity", "water", "google", "openai"] },
+    { id: "shopping", label: "تسوق", icon: "bag", color: "#2563EB", keywords: ["أمازون", "نون", "شي ان", "جرير", "اكسترا", "ايكيا", "سنتربوينت", "amazon", "noon", "shein", "jarir", "extra", "ikea", "store", "mall"] },
+    { id: "health", label: "صحة وصيدلية", icon: "health", color: "#0D9488", keywords: ["صيدلية", "النهدي", "الدواء", "مستشفى", "عيادة", "مختبر", "nahdi", "aldawaa", "pharmacy", "clinic", "hospital"] },
+    { id: "transport", label: "مواصلات وسفر", icon: "plane", color: "#EA8C24", keywords: ["أوبر", "كريم", "بولت", "طيران", "الخطوط", "فلاي", "أديل", "ناس", "فندق", "uber", "careem", "bolt", "flyadeal", "flynas", "saudia", "airbnb", "hotel"] },
+    { id: "other_exp", label: "غير مصنف", icon: "tag", color: "#64748B", keywords: [] }
   ];
 
   const BASE_INCOME_CATEGORIES = [
-    { id: "salla_profit", label: "أرباح متجر / سلة", icon: "gem", keywords: ["سلة", "salla", "مفاتيحي", "mfatihy", "تسوية", "مبيعات", "متجر", "paytabs", "moyasar", "tap"] },
-    { id: "client_payment", label: "مستحقات عملاء", icon: "briefcase", keywords: ["عميل", "فاتورة", "مشروع", "تصميم", "برمجة", "عمل حر", "freelance", "client"] },
-    { id: "salary_in", label: "راتب ودخل ثابت", icon: "building", keywords: ["راتب", "إيجار", "ايجار", "salary", "payroll", "rent"] },
-    { id: "other_inc", label: "دخل آخر", icon: "wallet", keywords: [] }
+    { id: "salla_profit", label: "أرباح متجر / سلة", icon: "gem", color: "#0E6B4C", keywords: ["سلة", "salla", "تسوية", "مبيعات", "متجر", "paytabs", "moyasar", "tap"] },
+    { id: "client_payment", label: "مستحقات عملاء", icon: "briefcase", color: "#15803D", keywords: ["عميل", "فاتورة", "مشروع", "تصميم", "برمجة", "عمل حر", "freelance", "client"] },
+    { id: "salary_in", label: "راتب ودخل ثابت", icon: "building", color: "#0F766E", keywords: ["راتب", "إيجار", "ايجار", "salary", "payroll", "rent"] },
+    { id: "other_inc", label: "دخل آخر", icon: "wallet", color: "#22C58B", keywords: [] }
   ];
 
   const BANKS_LIST = [
@@ -107,7 +109,7 @@
       commitments: [], // [{ id, kind: "expense"|"income", title, amount, day, paidMonths: [], receivedMonths: [], depositAccountId }]
       learnedRules: {},
       geminiApiKey: "",
-      geminiModel: "gemini-3.5-flash-lite",
+      geminiModel: "gemini-2.5-flash",
       geminiAutoClassify: true,
       lastAiReport: null
     };
@@ -115,12 +117,17 @@
 
   let state = loadState();
   let currentTab = "home";
-  let banksExpanded = false; // مطوي تلقائياً في الصفحة الرئيسية
+  let banksExpanded = false;
   let currentTxFilter = "all";
   let currentCatFilter = "all";
   let currentCatPeriod = "month";
   let currentCommFilter = "all";
-  let modalCommKind = "expense"; // expense | income
+  let modalCommKind = "expense";
+  let selectedHourlyTxId = null;
+  let activeDetailBankId = null;
+  let activeDetailAccId = null;
+  let activeDetailCycle = "current"; // current | previous
+  let tempSubAccCards = [];
   let obStep = 1;
   let obTempExtraIncomes = [];
   let pinBuffer = "";
@@ -130,7 +137,6 @@
   let selectedNewCatIcon = "sparkles";
   let swReg = null;
 
-  // ---------------- أدوات مساعدة ----------------
   function generateSecretKey() {
     const arr = new Uint8Array(18);
     crypto.getRandomValues(arr);
@@ -139,6 +145,35 @@
 
   function uid() {
     return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+  }
+
+  function normalizeBanksStructure(banks = []) {
+    return (Array.isArray(banks) ? banks : []).map((b) => ({
+      id: b.id || uid(),
+      name: b.name || "بنك",
+      accounts: (Array.isArray(b.accounts) ? b.accounts : []).map((a) => ({
+        id: a.id || uid(),
+        name: a.name || (a.last4 ? `حساب *${a.last4}` : "الحساب الرئيسي"),
+        last4: a.last4 || "",
+        accountType: a.accountType || (a.kind === "card" ? "credit" : "checking"),
+        balance: Number(a.balance) || 0,
+        smsBalance: a.smsBalance ?? null,
+        smsBalanceAt: a.smsBalanceAt ?? null,
+        excluded: Boolean(a.excluded),
+        creditLimit: Number(a.creditLimit) || 0,
+        statementDay: Number(a.statementDay) || 7,
+        dueDay: Number(a.dueDay) || 25,
+        paidCycles: Array.isArray(a.paidCycles) ? a.paidCycles : [],
+        cards: Array.isArray(a.cards)
+          ? a.cards.map((c) => ({
+              id: c.id || uid(),
+              last4: String(c.last4 || "").replace(/\D/g, "").slice(0, 4),
+              network: c.network || "mada",
+              name: c.name || `بطاقة *${c.last4 || ""}`
+            })).filter((c) => c.last4.length === 4)
+          : []
+      }))
+    }));
   }
 
   function loadState() {
@@ -164,7 +199,10 @@
         });
         merged.banks = Array.from(grouped.values());
       }
+      merged.banks = normalizeBanksStructure(merged.banks);
       if (!merged.vaultKey) merged.vaultKey = generateSecretKey();
+      const validModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+      if (!validModels.includes(merged.geminiModel)) merged.geminiModel = "gemini-2.5-flash";
       return merged;
     } catch {
       return defaultState();
@@ -364,9 +402,11 @@
   }
 
   function getCategoryInfo(type, catId) {
-    if (type === "transfer") return { id: "transfer", label: "التحويلات الداخلية", icon: "transfer", type: "transfer" };
+    if (type === "transfer") return { id: "transfer", label: "التحويلات الداخلية", icon: "transfer", color: "#2563EB", type: "transfer" };
+    if (type === "refund") return { id: "refund", label: "استرجاع عملية", icon: "refund", color: "#0E6B4C", type: "refund" };
     const list = type === "income" ? getAllIncomeCategories() : getAllExpenseCategories();
-    return list.find((c) => c.id === catId) || list[list.length - 1];
+    const found = list.find((c) => c.id === catId) || list[list.length - 1];
+    return { color: "#0E6B4C", ...found };
   }
 
   function findAccountById(accId) {
@@ -376,6 +416,57 @@
       if (acc) return { bank, acc };
     }
     return null;
+  }
+
+  function findCardByLast4(cardLast4) {
+    const clean4 = toWesternDigits(cardLast4 || "").replace(/\D/g, "").slice(0, 4);
+    if (clean4.length !== 4) return null;
+    for (const bank of state.banks) {
+      for (const acc of bank.accounts || []) {
+        const card = (acc.cards || []).find((c) => c.last4 === clean4);
+        if (card) return { bank, acc, card };
+      }
+    }
+    return null;
+  }
+
+  function linkCardToAccount(cardLast4, targetAccountId, network = "mada") {
+    const clean4 = toWesternDigits(cardLast4 || "").replace(/\D/g, "").slice(0, 4);
+    if (clean4.length !== 4 || !targetAccountId) return null;
+
+    // إزالة البطاقة من أي حساب سابق إذا نُقلت لحساب آخر
+    for (const b of state.banks) {
+      for (const a of b.accounts || []) {
+        a.cards = (a.cards || []).filter((c) => c.last4 !== clean4);
+      }
+    }
+
+    const found = findAccountById(targetAccountId);
+    if (!found) return null;
+
+    const card = { id: uid(), last4: clean4, network, name: `بطاقة *${clean4}` };
+    found.acc.cards = found.acc.cards || [];
+    found.acc.cards.push(card);
+
+    // تحديث العمليات السابقة التي تحمل نفس رقم البطاقة وكانت غير مربوطة بهذا الحساب
+    state.transactions.forEach((tx) => {
+      if (tx.cardLast4 === clean4 && tx.type !== "transfer" && tx.accountId !== found.acc.id) {
+        applyBalanceEffect(tx, -1);
+        tx.accountId = found.acc.id;
+        tx.accountName = found.acc.name;
+        tx.accountLast4 = found.acc.last4 || clean4;
+        tx.bank = found.bank.name;
+        applyBalanceEffect(tx, 1);
+      }
+    });
+
+    return { bank: found.bank, acc: found.acc, card };
+  }
+
+  function isTxExcludedFromBudget(tx) {
+    if (!tx) return false;
+    const found = findAccountById(tx.accountId);
+    return Boolean(found && found.acc.excluded);
   }
 
   function getAllFlatAccounts() {
@@ -425,7 +516,7 @@
 
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    $("meta-theme-color").setAttribute("content", state.theme === "dark" ? "#050B08" : "#F3F7F4");
+    $("meta-theme-color").setAttribute("content", state.theme === "dark" ? "#0A110E" : "#F3EFE6");
     const btn = $("btn-theme-toggle");
     if (btn) btn.innerHTML = iconSvg(state.theme === "dark" ? "sun" : "moon", 18);
   }
@@ -549,6 +640,15 @@ async function syncPushSubscriptionSilently() {
       return;
     }
 
+    if (tx.type === "refund") {
+      sendLocalNotification(
+        `استرجاع +${amt} ريال · ${tx.merchant}`,
+        `رجع المبلغ لرصيدك — باقي لك اليوم ${formatRiyal(f.remainingToday)} ريال`,
+        `mizan-ref-${tx.id}`
+      );
+      return;
+    }
+
     if (tx.type === "income") {
       sendLocalNotification(
         `+${amt} ريال · ${tx.merchant}`,
@@ -611,27 +711,63 @@ const DIGITAL_WALLETS = [
     return null;
   }
 
-  function detectBankFromSignature(clean, lower, senderLower) {
-    // 1) بصمة رسائل برق Barq (فيزا + رصيد + لدى)
-    if (/فيزا\s*[0-9]+/.test(clean) && /رصيد\s*[0-9]+/.test(clean) && /لدى\s*\S+/.test(clean)) {
-      return "برق Barq";
+  function isIgnoredIntermediarySms(clean, lower, senderLower = "") {
+    // 1) تجاهل رموز التحقق (OTP) غير المالية
+    const isOtpOnly =
+      /(?:رمز\s*(?:التحقق|تأكيد|مؤقت|سري)|كلمة\s*المرور|verification\s*code|one[\-\s]?time\s*password|\botp\b)/i.test(lower) &&
+      !/(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|مبلغ|استرجاع|purchase|debit|credit|refund)/i.test(lower);
+    if (isOtpOnly) return { ignored: true, reason: "OTP" };
+
+    // 2) تجاهل إشعارات الاسترداد المعلّق من وسطاء الدفع/التقسيط (لأن البنك يرسل رسالة الاسترجاع الفعلية)
+    const isIntermediaryRefundNotice =
+      /(?:تمت\s*معالجة\s*[إا]ستردادك|و[إا]عادته\s*[إا]لى\s*بطاقتك|سيظهر\s*المبلغ\s*في\s*حسابك\s*خلال|حسب\s*البنك\s*الخاص\s*بك|refund\s*(?:has\s*been\s*)?processed|will\s*appear\s*in\s*your\s*account\s*within)/i.test(clean);
+
+    // 3) التأكد أنها ليست رسالة البنك الرسمية للاسترجاع
+    const isOfficialBankRefund =
+      /استرجاع\s*عملية/i.test(clean) && /(?:بطاقة\s*[:\-]|التاجر\s*[:\-]|عبر\s*[:\-]?\d{4})/i.test(clean);
+
+    if (isIntermediaryRefundNotice && !isOfficialBankRefund) {
+      return { ignored: true, reason: "Intermediary notice" };
     }
-    // 2) بصمة رسائل مصرف الراجحي (شراء PoS / شراء انترنت بـSR عبرXXXX; / حوالات بـSAR/بـSR)
+    return { ignored: false, reason: "" };
+  }
+
+  function detectBankFromSignature(clean, lower, senderLower) {
+    // 1) بصمة رسائل المحافظ الرقمية (نقاط بيع بمدى أو فيزا + رصيد + لدى)
+    if (/(?:فيزا|مدى)\s*[0-9]+/.test(clean) && /رصيد\s*[0-9]+/.test(clean) && /لدى\s*\S+/.test(clean)) {
+      for (const w of DIGITAL_WALLETS) {
+        if (w.patterns.some((p) => senderLower.includes(p) || lower.includes(p))) return w.name;
+      }
+      return DIGITAL_WALLETS[0].name;
+    }
+
+    // 2) بصمة رسالة إضافة أموال لمحفظة رقمية عبر بطاقة خارجية
+    if (/^[إا]ضافة\s*[أا]موال/i.test(clean) && /البطاقة\s*[:\-]\s*\*+\d{4}/.test(clean)) {
+      for (const w of DIGITAL_WALLETS) {
+        if (w.patterns.some((p) => senderLower.includes(p) || lower.includes(p))) return w.name;
+      }
+      return DIGITAL_WALLETS[0].name;
+    }
+
+    // 3) بصمة رسائل المصارف بصيغة PoS / انترنت / استرجاع عملية / حوالات بين حساباتك وداخلية
     if (
       /شراء\s*pos/i.test(clean) ||
       /عبر\s*[:\-]?\s*\d{4}\s*;/.test(clean) ||
+      /بطاقة\s*[:\-]?\s*\d{4}\s*;/.test(clean) ||
       /شراء\s+(?:انترنت|إنترنت)\s+بـ\s*(?:sar|sr)/i.test(clean) ||
-      (/حوالة\s+(?:محلية\s+واردة|داخلية\s+واردة|صادرة\s+داخلية|بين\s+حساباتك)/.test(clean) &&
-        /(?:بـ\s*(?:sar|sr)|لـ\d{4}|من\s*[:\-]?\s*\d{4})/i.test(clean))
+      (/حوالة\s+(?:محلية\s+واردة|داخلية\s+واردة|صادرة\s+داخلية|واردة\s+بين\s+حساباتك|صادرة\s+بين\s+حساباتك)/.test(clean) &&
+        /(?:بـ?\s*[:\-]?\s*(?:sar|sr)|لـ?\s*[:\-]?\s*\d{4}|من\s*[:\-]?\s*\d{4})/i.test(clean))
     ) {
       return "مصرف الراجحي";
     }
-    // 3) البحث باسم المرسل أولاً
+
+    // 4) البحث باسم المرسل أولاً
     for (const b of BANKS_LIST) {
       if (b.patterns.some((p) => senderLower.includes(p))) return b.name;
     }
-    // 4) البحث في نص الرسالة بعد استبعاد سطر المستفيد (لـ / لدى) حتى لا يختلط شحن المحفظة مع البنك المرسل
-    const withoutPayee = lower.replace(/(?:^|\n)\s*(?:لدى|لـ)\s*[:\-]?[^\n]*/g, "");
+
+    // 5) البحث في نص الرسالة بعد استبعاد سطر المستفيد/التاجر حتى لا يختلط شحن المحفظة بالبنك المرسل
+    const withoutPayee = lower.replace(/(?:^|\n)\s*(?:لدى|لـ|التاجر)\s*[:\-]?[^\n]*/g, "");
     for (const b of BANKS_LIST) {
       if (b.patterns.some((p) => withoutPayee.includes(p))) return b.name;
     }
@@ -650,16 +786,12 @@ const DIGITAL_WALLETS = [
     }
 
     const amountPatterns = [
-      // 1) أولوية قصوى للمبلغ بالريال داخل أقواس عند الدفع بعملة أجنبية مثل: (60.27 SAR)
       /\(\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar|sr|ريال|ر\.س)\s*\)/i,
       /\(\s*(?:sar|sr|ريال|ر\.س)\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*\)/i,
-      // 2) عملة الريال قبل الرقم مثل: بـSAR 2 أو بـSR 130 أو بـSR 115.94
-      /(?:بـ\s*)?(?:sar\b|sr\b|ر\.س|ريال)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
-      // 3) الرقم قبل عملة الريال مثل: فيزا18.00 SAR أو مبلغ:50SR أو مبلغ:115.94SAR
+      /(?:بـ?\s*[:\-]?\s*)?(?:sar\b|sr\b|ر\.س|ريال)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
       /([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)\s*(?:sar\b|sr\b|ريال|ر\.س)/i,
-      // 4) بديل عام عند عدم ذكر العملة
       /(?:مبلغ|بمبلغ|قيمة|amount)\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i,
-      /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|purchase|debit|credit)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
+      /(?:شراء|خصم|إيداع|ايداع|حوالة|سحب|دفع|استرجاع|purchase|debit|credit|refund)\D{0,18}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/i
     ];
 
     for (const rgx of amountPatterns) {
@@ -672,7 +804,6 @@ const DIGITAL_WALLETS = [
         }
       }
     }
-
     return { amount, foreignAmount };
   }
 
@@ -682,11 +813,12 @@ const DIGITAL_WALLETS = [
     let toLast4 = "";
     let genericLast4 = "";
 
-    // 1) كشف رقم البطاقة (مثل: عبر:0770;مدى-ابل باي أو عبر0770;مدى-ابل باي أو بطاقة فيزا: 7058**)
+    // 1) استخراج آخر 4 أرقام للبطاقة
     const cardPatterns = [
       /(?:^|\s)عبر\s*[:\-]?\s*(\d{4})\s*;/i,
-      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|مدى|فيزا|ماستر|card|visa|mada|mastercard)\s*[:\-]?\s*(?:رقم|تنتهي\s*بـ?)?\s*[*#xX\-]*(\d{4})\b/i,
-      /(?:بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|مدى|فيزا|ماستر|card|visa|mada)\s*[:\-]?\s*(\d{4})[*#xX]+/i
+      /(?:^|\s)بطاقة\s*[:\-]?\s*[*#xX]*(\d{4})\s*;/i,
+      /(?:البطاقة|بطاقة(?:\s*فيزا|\s*مدى|\s*ماستر)?|مدى|فيزا|ماستر|card|visa|mada|mastercard)\s*[:\-]?\s*(?:رقم|تنتهي\s*بـ?)?\s*[*#xX\-]*(\d{4})\b/i,
+      /(?:البطاقة|بطاقة|مدى|فيزا|card|visa|mada)\s*[:\-]?\s*(\d{4})[*#xX]+/i
     ];
     for (const rgx of cardPatterns) {
       const m = text.match(rgx);
@@ -696,14 +828,14 @@ const DIGITAL_WALLETS = [
       }
     }
 
-    // 2) كشف حساب الإرسال (من:8066، من3653، من:1127، من1127;الاسم)
+    // 2) استخراج آخر 4 أرقام لحساب الإرسال
     const fromMatch = text.match(/(?:^|\s)(?:من|from)\s*[:\-]?\s*[*#xX]*(\d{4})(?:\s*;|\b)/i);
     if (fromMatch && fromMatch[1] && !isLikelyYear4(fromMatch[1])) {
       fromLast4 = fromMatch[1];
     }
 
-    // 3) كشف حساب الاستقبال (لـ1127، إلى:3653، لـ3653)
-    const toMatches = [...text.matchAll(/(?:^|\s)(?:إلى|الى|لـ|لحساب|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi)];
+    // 3) استخراج آخر 4 أرقام لحساب الاستقبال (يدعم ل: / لـ / إلى: / لحساب)
+    const toMatches = [...text.matchAll(/(?:^|\s)(?:إلى|الى|لـ|ل\s*[:\-]|لحساب|to)\s*[:\-]?\s*[*#xX]*(\d{4})\b/gi)];
     for (const m of toMatches) {
       if (m[1] && !isLikelyYear4(m[1])) {
         toLast4 = m[1];
@@ -711,7 +843,7 @@ const DIGITAL_WALLETS = [
       }
     }
 
-    // 4) بديل عام للبطاقات أو الحسابات بصيغ النجوم *1234
+    // 4) بديل عام لأرقام الحسابات
     if (!cardLast4 && !fromLast4 && !toLast4) {
       const genPatterns = [
         /(?:حساب(?:\s*رقم)?|acc|account|a\/c|ending(?:\s*in)?)\s*[:\-]?\s*[*#xX\-]*(\d{4})\b/i,
@@ -727,8 +859,9 @@ const DIGITAL_WALLETS = [
       }
     }
 
-    const isCardCue = Boolean(cardLast4) || /(?:بطاقة|فيزا|مدى|ماستر|ابل\s*باي|apple\s*pay|card|visa|mada|mastercard)/i.test(text);
-    return { cardLast4, fromLast4, toLast4, genericLast4, isCardCue };
+    const cardNetwork = /فيزا|visa/i.test(text) ? "visa" : (/ماستر|master/i.test(text) ? "mastercard" : "mada");
+    const isCardCue = Boolean(cardLast4) || /(?:بطاقة|البطاقة|فيزا|مدى|ماستر|ابل\s*باي|apple\s*pay|card|visa|mada|mastercard)/i.test(text);
+    return { cardLast4, fromLast4, toLast4, genericLast4, cardNetwork, isCardCue };
   }
 
   function parseSmsDate(text, fallbackTimestamp = null) {
@@ -749,16 +882,10 @@ const DIGITAL_WALLETS = [
     } else if (d2) {
       const p1 = Number(d2[1]), p2 = Number(d2[2]), p3 = Number(d2[3]);
       let y, mo, da;
-      // يفرّق تلقائياً بين 26/12/10 (YY/MM/DD) و 11/12/26 (DD/MM/YY)
-      if (p1 === curYY && p3 !== curYY) {
-        y = 2000 + p1; mo = p2; da = p3;
-      } else if (p3 === curYY && p1 !== curYY) {
-        y = 2000 + p3; mo = p2; da = p1;
-      } else if (p1 > 31 || (p1 >= 20 && p1 <= 35 && p3 <= 19)) {
-        y = 2000 + p1; mo = p2; da = p3;
-      } else {
-        y = 2000 + p3; mo = p2; da = p1;
-      }
+      if (p1 === curYY && p3 !== curYY) { y = 2000 + p1; mo = p2; da = p3; }
+      else if (p3 === curYY && p1 !== curYY) { y = 2000 + p3; mo = p2; da = p1; }
+      else if (p1 > 31 || (p1 >= 20 && p1 <= 35 && p3 <= 19)) { y = 2000 + p1; mo = p2; da = p3; }
+      else { y = 2000 + p3; mo = p2; da = p1; }
       if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) txDate.setFullYear(y, mo - 1, da);
     }
 
@@ -771,7 +898,6 @@ const DIGITAL_WALLETS = [
       if ((mer === "am" || mer === "ص") && hh === 12) hh = 0;
       if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) txDate.setHours(hh, mm, 0, 0);
     }
-
     return txDate;
   }
 
@@ -784,7 +910,6 @@ const DIGITAL_WALLETS = [
       /(?:^|\s)(?:إلى|الى|to)\s*[:\-]?\s*(?:\d{4}\s*;\s*)?([^\n،,|]{2,60})/i,
       /(?:^|\s)at\s+([^\n،,|]{2,50})/i
     ];
-
     for (const rgx of patterns) {
       for (const line of lines) {
         const m = line.match(rgx);
@@ -795,9 +920,7 @@ const DIGITAL_WALLETS = [
             .replace(/^\*?\d{4}\s*$/, "")
             .replace(/\.+$/, "")
             .trim();
-          if (candidate.length >= 2 && !/^[\d\s*#:\-\/.,]+$/.test(candidate)) {
-            return candidate;
-          }
+          if (candidate.length >= 2 && !/^[\d\s*#:\-\/.,]+$/.test(candidate)) return candidate;
         }
       }
     }
@@ -813,15 +936,14 @@ const DIGITAL_WALLETS = [
     return null;
   }
 
-  function autoDiscoverBankAndAccount(bankName, last4, smsBalance = null, txDateIso = null, isCard = false) {
+  function autoDiscoverBankAndAccount(bankName, accountLast4, smsBalance = null, txDateIso = null, accountType = "checking") {
     const cleanBank = (bankName || "").trim();
-    const cleanLast4 = (last4 || "").trim();
+    const cleanLast4 = (accountLast4 || "").trim();
     if ((!cleanBank || cleanBank === "بنك غير محدد") && !cleanLast4) return null;
 
     let targetBank = null;
     let targetAcc = null;
 
-    // 1) البحث أولاً بآخر 4 أرقام في جميع البنوك (ليبقى 1127 تحت الراجحي أعمال لو سمّيته بنفسك)
     if (cleanLast4) {
       const existing = findAccountByLast4(cleanLast4);
       if (existing) {
@@ -830,7 +952,6 @@ const DIGITAL_WALLETS = [
       }
     }
 
-    // 2) البحث عن البنك بالاسم أو إنشاؤه تلقائياً
     if (!targetBank && cleanBank && cleanBank !== "بنك غير محدد") {
       targetBank = state.banks.find((b) =>
         normalizeKey(b.name) === normalizeKey(cleanBank) ||
@@ -847,24 +968,29 @@ const DIGITAL_WALLETS = [
       state.banks.push(targetBank);
     }
 
-    // 3) إنشاء البطاقة أو الحساب تلقائياً داخل البنك مع التفريق بينهما
     if (!targetAcc) {
+      const isWallet = DIGITAL_WALLETS.some((w) => normalizeKey(w.name) === normalizeKey(targetBank.name));
       if (cleanLast4) {
         const emptyShell = (targetBank.accounts || []).find((a) => !a.last4 && a.balance === 0 && a.name === "الحساب الرئيسي");
         if (emptyShell) {
           emptyShell.last4 = cleanLast4;
-          emptyShell.kind = isCard ? "card" : "account";
-          emptyShell.name = `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`;
+          emptyShell.name = `حساب *${cleanLast4}`;
           targetAcc = emptyShell;
         } else {
           targetAcc = {
             id: uid(),
-            kind: isCard ? "card" : "account",
-            name: `${isCard ? "بطاقة" : "حساب"} *${cleanLast4}`,
+            accountType: isWallet ? "wallet" : accountType,
+            name: `حساب *${cleanLast4}`,
             last4: cleanLast4,
             balance: 0,
             smsBalance: null,
-            smsBalanceAt: null
+            smsBalanceAt: null,
+            excluded: false,
+            creditLimit: 0,
+            statementDay: 7,
+            dueDay: 25,
+            paidCycles: [],
+            cards: []
           };
           targetBank.accounts.push(targetAcc);
         }
@@ -873,12 +999,18 @@ const DIGITAL_WALLETS = [
         if (!targetAcc) {
           targetAcc = {
             id: uid(),
-            kind: isCard ? "card" : "account",
-            name: isCard ? "البطاقة الرئيسية" : "الحساب الرئيسي",
+            accountType: isWallet ? "wallet" : accountType,
+            name: isWallet ? "المحفظة الرئيسية" : "الحساب الرئيسي",
             last4: "",
             balance: 0,
             smsBalance: null,
-            smsBalanceAt: null
+            smsBalanceAt: null,
+            excluded: false,
+            creditLimit: 0,
+            statementDay: 7,
+            dueDay: 25,
+            paidCycles: [],
+            cards: []
           };
           targetBank.accounts.push(targetAcc);
         }
@@ -897,15 +1029,18 @@ const DIGITAL_WALLETS = [
     return { bank: targetBank, acc: targetAcc };
   }
 
-  // ---------------- محلل رسائل البنوك الذكي ----------------
   function parseSMS(rawText, sender = "", fallbackTimestamp = null) {
     const clean = cleanInvisibleChars(toWesternDigits(String(rawText || ""))).trim();
     const lower = clean.toLowerCase();
     const senderLower = toWesternDigits(sender).toLowerCase();
 
+    const ignoreInfo = isIgnoredIntermediarySms(clean, lower, senderLower);
+    if (ignoreInfo.ignored) {
+      return { tx: { amount: 0, ignored: true, ignoreReason: ignoreInfo.reason }, matchedTwinId: null, duplicateTransferId: null };
+    }
+
     const bank = detectBankFromSignature(clean, lower, senderLower) || sender.trim() || "بنك غير محدد";
 
-    // 1) فصل الرصيد المتاح قبل استخراج مبلغ العملية
     let smsBalance = null;
     let textWithoutBalance = clean;
     const balMatch = clean.match(
@@ -916,70 +1051,105 @@ const DIGITAL_WALLETS = [
       textWithoutBalance = clean.replace(balMatch[0], " ");
     }
 
-    // 2) المبلغ بالريال (مع دعم العملات الأجنبية) + التاريخ والوقت + اسم المستفيد المبدئي
     const { amount, foreignAmount } = extractAmountInfo(textWithoutBalance);
     const txDate = parseSmsDate(textWithoutBalance, fallbackTimestamp);
     const rawMerchant = extractRawMerchant(textWithoutBalance);
+    const { cardLast4, fromLast4, toLast4, genericLast4, cardNetwork } = extractAccountDetails(textWithoutBalance);
 
-    // 3) نوع العملية المبدئي
-    const isIncomeCue = /(?:حوالة\s+(?:محلية\s+|داخلية\s+)?واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming|refund|استرداد)/i.test(lower);
+    // أولوية كشف النوع: الاسترجاع ثم شحن المحفظة ثم الدخل ثم المصروف
+    const isRefundCue = /(?:استرجاع\s*عملية|استرداد|عكس\s*عملية|إلغاء\s*عملية|الغاء\s*عملية|refund|reversal|cashback)/i.test(clean);
+    const isWalletAddFundsSms = /^[إا]ضافة\s*[أا]موال/i.test(clean) && Boolean(cardLast4);
+    const isIncomeCue = /(?:حوالة\s+(?:محلية\s+|داخلية\s+)?واردة|إيداع|ايداع|تم إضافة|تم اضافة|استلام|وارد|credit|deposited|received|incoming)/i.test(lower);
     const isExpenseCue = /(?:شراء|خصم|سحب|دفع|سداد|حوالة\s+صادرة|نقاط\s+البيع|نقاط\s+بيع|مدى|apple\s*pay|ابل\s*باي|purchase|debit|spent|paid|pos|withdrawal)/i.test(lower);
 
     let type = "expense";
-    if (isIncomeCue && !isExpenseCue) type = "income";
-    if (isExpenseCue && !isIncomeCue) type = "expense";
-
-    // 4) استخراج أرقام البطاقة وحسابات الإرسال والاستقبال
-    const { cardLast4, fromLast4, toLast4, genericLast4, isCardCue } = extractAccountDetails(textWithoutBalance);
+    if (isRefundCue) type = "refund";
+    else if (isWalletAddFundsSms) type = "transfer";
+    else if (isIncomeCue && !isExpenseCue) type = "income";
+    else if (isExpenseCue && !isIncomeCue) type = "expense";
 
     const isExplicitInternal = TRANSFER_CUES.some((cue) => lower.includes(cue));
     const knownFrom = findAccountByLast4(fromLast4);
     const knownTo = findAccountByLast4(toLast4);
+    const knownCard = findCardByLast4(cardLast4);
 
-    // كشف شحن المحافظ الرقمية (مثل: شراء انترنت بـSR 130 ... من3653 لـbarq) كتحويل داخلي وليس مصروف
     const detectedWallet = type === "expense" ? detectTargetWallet(rawMerchant) : null;
     const isWalletTopup = Boolean(detectedWallet && detectedWallet !== bank);
 
-    let isInternalTransfer = isExplicitInternal || isWalletTopup;
-    if (!isInternalTransfer && fromLast4 && toLast4 && fromLast4 !== toLast4) {
+    let isInternalTransfer = isExplicitInternal || isWalletTopup || isWalletAddFundsSms;
+    if (!isInternalTransfer && type !== "refund" && fromLast4 && toLast4 && fromLast4 !== toLast4) {
       if (type === "expense" && knownTo) isInternalTransfer = true;
       if (type === "income" && knownFrom) isInternalTransfer = true;
     }
-
     if (isInternalTransfer) type = "transfer";
 
-    // 5) اكتشاف الحسابات الخاصة بالمستخدم فقط (دون إضافة حسابات الغير)
+    // حل شجرة (البنك ← الحساب ← البطاقة) بدقة دون خلط بطاقة التمويل ببطاقة المحفظة
     let discovered = null;
     let fromDiscovered = null;
     let toDiscovered = null;
     let accountLast4 = "";
 
-    if (isWalletTopup) {
-      // في شحن المحفظة: نسحب من الحساب البنكي المذكور (من3653) أو البطاقة (0770) ونضيف للمحفظة (برق Barq)
-      const srcLast4 = fromLast4 || cardLast4 || genericLast4;
-      fromDiscovered = autoDiscoverBankAndAccount(bank, srcLast4, null, txDate.toISOString(), !fromLast4 && Boolean(cardLast4));
-      toDiscovered = autoDiscoverBankAndAccount(detectedWallet, "", null, txDate.toISOString(), false);
+    if (isWalletAddFundsSms) {
+      // البطاقة في رسالة "إضافة أموال" هي بطاقة الدفع من البنك المصدر وليست بطاقة المحفظة
+      fromDiscovered = knownCard ? { bank: knownCard.bank, acc: knownCard.acc } : null;
+      toDiscovered = autoDiscoverBankAndAccount(bank, "", smsBalance, txDate.toISOString(), "wallet");
+      discovered = toDiscovered;
+      accountLast4 = fromDiscovered ? fromDiscovered.acc.last4 : "";
+    } else if (isWalletTopup) {
+      if (fromLast4) {
+        fromDiscovered = autoDiscoverBankAndAccount(bank, fromLast4, null, txDate.toISOString(), "checking");
+        if (cardLast4 && !knownCard) linkCardToAccount(cardLast4, fromDiscovered.acc.id, cardNetwork);
+      } else if (knownCard) {
+        fromDiscovered = { bank: knownCard.bank, acc: knownCard.acc };
+      } else {
+        fromDiscovered = autoDiscoverBankAndAccount(bank, genericLast4, null, txDate.toISOString(), "checking");
+        if (cardLast4 && fromDiscovered) linkCardToAccount(cardLast4, fromDiscovered.acc.id, cardNetwork);
+      }
+      toDiscovered = autoDiscoverBankAndAccount(detectedWallet, "", null, txDate.toISOString(), "wallet");
       discovered = fromDiscovered || toDiscovered;
-      accountLast4 = srcLast4;
+      accountLast4 = fromDiscovered ? fromDiscovered.acc.last4 : (fromLast4 || "");
     } else if (type === "transfer") {
-      if (fromLast4) fromDiscovered = autoDiscoverBankAndAccount(bank, fromLast4, null, txDate.toISOString(), false);
-      if (toLast4) toDiscovered = autoDiscoverBankAndAccount(bank, toLast4, smsBalance, txDate.toISOString(), false);
-      discovered = fromDiscovered || toDiscovered || autoDiscoverBankAndAccount(bank, cardLast4 || genericLast4, smsBalance, txDate.toISOString(), isCardCue);
-      accountLast4 = fromLast4 || toLast4 || cardLast4 || genericLast4;
+      if (fromLast4) fromDiscovered = autoDiscoverBankAndAccount(bank, fromLast4, null, txDate.toISOString(), "checking");
+      if (toLast4) toDiscovered = autoDiscoverBankAndAccount(bank, toLast4, smsBalance, txDate.toISOString(), "checking");
+      discovered = fromDiscovered || toDiscovered || autoDiscoverBankAndAccount(bank, genericLast4, smsBalance, txDate.toISOString(), "checking");
+      accountLast4 = fromLast4 || toLast4 || genericLast4;
+    } else if (type === "refund") {
+      if (knownCard) {
+        discovered = { bank: knownCard.bank, acc: knownCard.acc };
+      } else if (toLast4 || fromLast4) {
+        discovered = autoDiscoverBankAndAccount(bank, toLast4 || fromLast4, smsBalance, txDate.toISOString(), "checking");
+        if (cardLast4 && discovered) linkCardToAccount(cardLast4, discovered.acc.id, cardNetwork);
+      } else {
+        discovered = autoDiscoverBankAndAccount(bank, genericLast4, smsBalance, txDate.toISOString(), "checking");
+        if (cardLast4 && discovered) linkCardToAccount(cardLast4, discovered.acc.id, cardNetwork);
+      }
+      toDiscovered = discovered;
+      accountLast4 = discovered ? discovered.acc.last4 : "";
     } else if (type === "income") {
-      accountLast4 = toLast4 || cardLast4 || genericLast4;
-      discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), Boolean(cardLast4));
+      accountLast4 = toLast4 || genericLast4;
+      discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), "checking");
       toDiscovered = discovered;
     } else {
-      accountLast4 = cardLast4 || fromLast4 || genericLast4;
-      const treatAsCard = Boolean(cardLast4) || (!fromLast4 && isCardCue);
-      discovered = autoDiscoverBankAndAccount(bank, accountLast4, smsBalance, txDate.toISOString(), treatAsCard);
+      if (fromLast4) {
+        discovered = autoDiscoverBankAndAccount(bank, fromLast4, smsBalance, txDate.toISOString(), "checking");
+        if (cardLast4 && !knownCard) linkCardToAccount(cardLast4, discovered.acc.id, cardNetwork);
+      } else if (knownCard) {
+        discovered = { bank: knownCard.bank, acc: knownCard.acc };
+        if (smsBalance !== null && !isNaN(smsBalance)) {
+          discovered.acc.smsBalance = smsBalance;
+          discovered.acc.smsBalanceAt = txDate.toISOString();
+        }
+      } else {
+        discovered = autoDiscoverBankAndAccount(bank, genericLast4, smsBalance, txDate.toISOString(), "checking");
+        if (cardLast4 && discovered) linkCardToAccount(cardLast4, discovered.acc.id, cardNetwork);
+      }
       fromDiscovered = discovered;
+      accountLast4 = discovered ? discovered.acc.last4 : (fromLast4 || "");
     }
 
     const resolvedBankName = discovered ? discovered.bank.name : bank;
 
-    // 6) منع تكرار التحويل الداخلي أو شحن المحفظة عند وصول رسالتَي الإرسال والاستلام
+    // منع تكرار التحويل الداخلي وشحن المحفظة وإكمال أي طرف ناقص تلقائياً
     let duplicateTransferId = null;
     let matchedTwinId = null;
 
@@ -990,15 +1160,29 @@ const DIGITAL_WALLETS = [
         if (Math.abs(new Date(t.date).getTime() - txDate.getTime()) > 30 * 60 * 1000) return false;
         const samePair = fromLast4 && toLast4 &&
           ((t.fromLast4 === fromLast4 && t.toLast4 === toLast4) || (t.fromLast4 === toLast4 && t.toLast4 === fromLast4));
+        const sameCardTopup = Boolean(cardLast4 && t.cardLast4 && t.cardLast4 === cardLast4);
         const sameAcc = discovered && (t.fromAccountId === discovered.acc.id || t.toAccountId === discovered.acc.id);
-        const sameWallet = isWalletTopup && toDiscovered && t.toAccountId === toDiscovered.acc.id;
-        return samePair || sameAcc || sameWallet;
+        const sameWallet = (isWalletTopup || isWalletAddFundsSms) && toDiscovered && t.toAccountId === toDiscovered.acc.id;
+        return samePair || sameCardTopup || sameAcc || sameWallet;
       });
-      if (existingTransfer) duplicateTransferId = existingTransfer.id;
+      if (existingTransfer) {
+        if (!existingTransfer.fromAccountId && fromDiscovered) {
+          applyBalanceEffect(existingTransfer, -1);
+          existingTransfer.fromAccountId = fromDiscovered.acc.id;
+          existingTransfer.fromLast4 = fromDiscovered.acc.last4 || existingTransfer.fromLast4;
+          applyBalanceEffect(existingTransfer, 1);
+        }
+        if (!existingTransfer.toAccountId && toDiscovered) {
+          applyBalanceEffect(existingTransfer, -1);
+          existingTransfer.toAccountId = toDiscovered.acc.id;
+          existingTransfer.toLast4 = toDiscovered.acc.last4 || existingTransfer.toLast4;
+          applyBalanceEffect(existingTransfer, 1);
+        }
+        duplicateTransferId = existingTransfer.id;
+      }
     }
 
-    // لو وصلت رسالة شحن المحفظة بعد رسالة إيداع المحفظة، ندمجهما في تحويل واحد بدون تكرار
-    if (!duplicateTransferId && isWalletTopup && toDiscovered && amount > 0) {
+    if (!duplicateTransferId && (isWalletTopup || isWalletAddFundsSms) && toDiscovered && amount > 0) {
       const twinDeposit = state.transactions.find((t) =>
         t.type === "income" &&
         t.accountId === toDiscovered.acc.id &&
@@ -1008,7 +1192,7 @@ const DIGITAL_WALLETS = [
       if (twinDeposit) matchedTwinId = twinDeposit.id;
     }
 
-    if (!duplicateTransferId && !matchedTwinId && type !== "transfer" && amount > 0) {
+    if (!duplicateTransferId && !matchedTwinId && type !== "transfer" && type !== "refund" && amount > 0) {
       const oppType = type === "income" ? "expense" : "income";
       const twin = state.transactions.find((t) => {
         if (t.type !== oppType) return false;
@@ -1024,21 +1208,24 @@ const DIGITAL_WALLETS = [
       }
     }
 
-    // 7) اسم الجهة النهائي
     let merchant = rawMerchant || resolvedBankName;
-    if (isWalletTopup) {
-      merchant = `شحن محفظة ${detectedWallet}${accountLast4 ? ` (من *${accountLast4})` : ""}`;
+    if (isWalletTopup || isWalletAddFundsSms) {
+      const wName = detectedWallet || (toDiscovered ? toDiscovered.bank.name : "المحفظة");
+      merchant = `شحن محفظة ${wName}`;
+    } else if (type === "refund") {
+      merchant = rawMerchant ? `استرجاع · ${rawMerchant}` : "استرجاع عملية";
     } else if (type === "transfer" && fromLast4 && toLast4) {
       merchant = `تحويل داخلي (*${fromLast4} ← *${toLast4})`;
     }
 
-    // 8) التصنيف والذاكرة الذكية
     const normMerch = normalizeKey(merchant);
-    let category = type === "income" ? "other_inc" : (type === "transfer" ? "transfer" : "other_exp");
+    let category = type === "income"
+      ? "other_inc"
+      : (type === "transfer" ? "transfer" : (type === "refund" ? "refund" : "other_exp"));
     let needsReview = false;
     let matchedRule = null;
 
-    if (type !== "transfer") {
+    if (type !== "transfer" && type !== "refund") {
       if (normMerch && state.learnedRules[normMerch]) {
         matchedRule = state.learnedRules[normMerch];
       } else {
@@ -1054,9 +1241,7 @@ const DIGITAL_WALLETS = [
         type = matchedRule.type;
         category = matchedRule.category;
         needsReview = false;
-        if (matchedRule.cleanName && matchedRule.cleanName.length >= 2) {
-          merchant = matchedRule.cleanName;
-        }
+        if (matchedRule.cleanName && matchedRule.cleanName.length >= 2) merchant = matchedRule.cleanName;
       } else if (type === "income") {
         let foundCat = null;
         for (const cat of getAllIncomeCategories()) {
@@ -1090,6 +1275,8 @@ const DIGITAL_WALLETS = [
         bank: resolvedBankName,
         accountName: discovered ? discovered.acc.name : "",
         accountLast4,
+        cardLast4,
+        cardNetwork,
         accountId: discovered ? discovered.acc.id : null,
         fromAccountId: fromDiscovered ? fromDiscovered.acc.id : null,
         toAccountId: toDiscovered ? toDiscovered.acc.id : null,
@@ -1100,6 +1287,7 @@ const DIGITAL_WALLETS = [
         date: txDate.toISOString(),
         rawSms: rawText,
         needsReview,
+        aiReviewed: false,
         fingerprint
       },
       matchedTwinId,
@@ -1121,7 +1309,8 @@ const DIGITAL_WALLETS = [
       return;
     }
 
-    const delta = (tx.type === "income" ? tx.amount : -tx.amount) * dir;
+    const isPositive = tx.type === "income" || tx.type === "refund";
+    const delta = (isPositive ? tx.amount : -tx.amount) * dir;
     const found = findAccountById(tx.accountId);
     if (found) {
       found.acc.balance = +(found.acc.balance + delta).toFixed(2);
@@ -1132,10 +1321,8 @@ const DIGITAL_WALLETS = [
 
   function ingestParsedSMS(rawText, sender = "", timestamp = null, { affectBalance = true, notify = true } = {}) {
     const { tx, matchedTwinId, duplicateTransferId } = parseSMS(rawText, sender, timestamp);
-    if (tx.amount <= 0) return null;
-    if (tx.fingerprint && state.transactions.some((t) => t.fingerprint === tx.fingerprint)) {
-      return null;
-    }
+    if (tx.ignored || tx.amount <= 0) return null;
+    if (tx.fingerprint && state.transactions.some((t) => t.fingerprint === tx.fingerprint)) return null;
 
     if (duplicateTransferId) {
       saveState();
@@ -1160,6 +1347,7 @@ const DIGITAL_WALLETS = [
         twin.toAccountId = toId;
         twin.fromLast4 = fromL4;
         twin.toLast4 = toL4;
+        twin.cardLast4 = twin.cardLast4 || tx.cardLast4;
         twin.merchant = tx.merchant.startsWith("شحن محفظة")
           ? tx.merchant
           : (fromL4 && toL4 ? `تحويل داخلي (*${fromL4} ← *${toL4})` : twin.merchant);
@@ -1175,24 +1363,39 @@ const DIGITAL_WALLETS = [
     state.transactions.unshift(tx);
     state.transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
     saveState();
-if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
+
+    if ((tx.needsReview || (tx.rawSms && !tx.aiReviewed)) && state.geminiApiKey && state.geminiAutoClassify) {
       scheduleAiAutoClassify();
     }
     if (notify) notifyTransaction(tx);
     return tx;
   }
 
-  function learnAndClassify(txId, newType, newCategory, remember) {
+  function learnAndClassify(txId, newType, newCategory, remember, newAccountId = null, shouldLinkCard = false) {
     const tx = state.transactions.find((t) => t.id === txId);
     if (!tx) return;
 
     applyBalanceEffect(tx, -1);
     tx.type = newType;
-    tx.category = newType === "transfer" ? "transfer" : newCategory;
+    tx.category = newType === "transfer" ? "transfer" : (newType === "refund" ? "refund" : newCategory);
     tx.needsReview = false;
+
+    if (newAccountId) {
+      const found = findAccountById(newAccountId);
+      if (found) {
+        tx.accountId = found.acc.id;
+        tx.accountName = found.acc.name;
+        tx.accountLast4 = found.acc.last4;
+        tx.bank = found.bank.name;
+      }
+    }
     applyBalanceEffect(tx, 1);
 
-    if (remember && tx.merchant) {
+    if (shouldLinkCard && tx.cardLast4 && tx.accountId) {
+      linkCardToAccount(tx.cardLast4, tx.accountId, tx.cardNetwork || "mada");
+    }
+
+    if (remember && tx.merchant && tx.type !== "refund") {
       const key = normalizeKey(tx.merchant);
       if (key.length >= 2) {
         state.learnedRules[key] = { label: tx.merchant, type: tx.type, category: tx.category };
@@ -1210,15 +1413,17 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
 
     saveState();
     renderAll();
-    showToast(remember ? "تم التصنيف وحفظه تلقائياً للمرات القادمة" : "تم تحديث العملية");
+    showToast(shouldLinkCard ? "تم تحديث التصنيف وربط البطاقة بالحساب" : (remember ? "تم التصنيف وحفظه تلقائياً" : "تم تحديث العملية"));
   }
-
   // ---------------- الحسابات المالية (شاملة الالتزامات + الدخل الشهري الثابت) ----------------
-  function computeFinancials() {
+function computeFinancials() {
     const now = new Date();
     const mk = currentMonthKey();
 
-    const allocatedSum = getAllFlatAccounts().reduce((s, item) => s + (Number(item.acc.balance) || 0), 0);
+    // احتساب أرصدة الحسابات غير المستبعدة فقط (ميزة "ما تنحسب")
+    const allocatedSum = getAllFlatAccounts()
+      .filter((item) => !item.acc.excluded)
+      .reduce((s, item) => s + (Number(item.acc.balance) || 0), 0);
     const totalBalance = +(allocatedSum + (Number(state.unallocatedBalance) || 0)).toFixed(2);
 
     const expenseCommitments = state.commitments.filter((c) => (c.kind || "expense") === "expense");
@@ -1250,14 +1455,21 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     let spentToday = 0;
     let monthExpense = 0;
     let monthIncome = 0;
+    let todayIncoming = 0;
 
     state.transactions.forEach((tx) => {
+      if (isTxExcludedFromBudget(tx)) return;
       const d = new Date(tx.date);
       if (tx.type === "expense") {
         if (isSameDay(d, now)) spentToday += tx.amount;
         if (isSameMonth(d, now)) monthExpense += tx.amount;
+      } else if (tx.type === "refund") {
+        if (isSameDay(d, now)) spentToday = Math.max(0, spentToday - tx.amount);
+        if (isSameMonth(d, now)) monthExpense = Math.max(0, monthExpense - tx.amount);
+        if (isSameDay(d, now)) todayIncoming += tx.amount;
       } else if (tx.type === "income") {
         if (isSameMonth(d, now)) monthIncome += tx.amount;
+        if (isSameDay(d, now)) todayIncoming += tx.amount;
       }
     });
 
@@ -1267,7 +1479,6 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
 
     const dayOfMonth = Math.max(1, now.getDate());
     const avgDailySpend = monthExpense > 0 ? (monthExpense / dayOfMonth) : 0;
-    // نضيف الدخل الشهري الثابت القادم هذا الشهر (مثل إيجار شقة لم يُستلم بعد) لتوقع الوصول للشهر الجديد بدقة
     const effectivePoolForForecast = spendablePool + upcomingRecurringIncome;
     const projectedBalanceAtNextMonth = effectivePoolForForecast - avgDailySpend * Math.max(0, daysLeft - 1);
     const runwayDays = avgDailySpend > 0 ? Math.floor(effectivePoolForForecast / avgDailySpend) : Infinity;
@@ -1284,6 +1495,7 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       daysLeft,
       nextCycleLabel,
       spentToday,
+      todayIncoming,
       monthExpense,
       monthIncome,
       dailyLimit,
@@ -1364,14 +1576,10 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     }
   }
 // ---------------- محرك الذكاء الاصطناعي (Gemini API المجاني — من جهاز المستخدم مباشرة) ----------------
-  const GEMINI_FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
+const GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 
   function stripJsonFences(text) {
-    return String(text || "")
-      .trim()
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
+    return String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
   }
 
   function formatAiHtml(text) {
@@ -1381,11 +1589,20 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       .replace(/\n/g, "<br/>");
   }
 
+  function sanitizeSmsForGemini(rawSms) {
+    return String(rawSms || "")
+      .replace(/\bSA\d{10,24}\b/gi, "[IBAN]")
+      .replace(/\b\d{8,}\b/g, "[REF]")
+      .replace(/(?:الرصيد(?:\s*المتاح|\s*الحالي)?|رصيد(?:\s*المحفظة)?|balance)\s*[:\-]?\s*(?:sar|sr|ر\.س|ريال)?\s*[0-9,]+(?:\.[0-9]{1,2})?/gi, "[BAL]")
+      .trim()
+      .slice(0, 260);
+  }
+
   async function callGeminiAPI(prompt, { jsonMode = false, modelOverride = null, apiKeyOverride = null } = {}) {
     const apiKey = (apiKeyOverride ?? state.geminiApiKey ?? "").trim();
     if (!apiKey) throw new Error("لم يتم إدخال مفتاح Gemini API");
 
-    const preferred = modelOverride || state.geminiModel || "gemini-3.5-flash-lite";
+    const preferred = modelOverride || state.geminiModel || "gemini-2.5-flash";
     const modelsToTry = [preferred, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== preferred)];
 
     let lastError = "تعذّر الاتصال بـ Gemini";
@@ -1394,17 +1611,14 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       const body = {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: jsonMode ? 0.15 : 0.55,
+          temperature: jsonMode ? 0.1 : 0.5,
           ...(jsonMode ? { responseMimeType: "application/json" } : {})
         }
       };
 
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify(body)
       });
 
@@ -1420,14 +1634,8 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
         if (errJson?.error?.message) errMsg = errJson.error.message;
       } catch {}
       lastError = errMsg;
-
-      // إذا المفتاح غير صحيح (400/401/403) نوقف المحاولات فوراً
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        throw new Error(errMsg);
-      }
-      // في حالة 404 أو 429 نجرب النموذج البديل تلقائياً
+      if (res.status === 400 || res.status === 401 || res.status === 403) throw new Error(errMsg);
     }
-
     throw new Error(lastError);
   }
 
@@ -1437,9 +1645,7 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
   function scheduleAiAutoClassify() {
     if (!state.geminiApiKey || !state.geminiAutoClassify) return;
     clearTimeout(aiClassifyTimer);
-    aiClassifyTimer = setTimeout(() => {
-      aiClassifyPendingTransactions(true);
-    }, 1500);
+    aiClassifyTimer = setTimeout(() => aiClassifyPendingTransactions(true), 1500);
   }
 
   async function aiClassifyPendingTransactions(silent = false) {
@@ -1449,28 +1655,38 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     }
     if (isAiClassifying) return;
 
-    const pending = state.transactions.filter((t) => t.needsReview && t.type !== "transfer");
+    const pending = state.transactions.filter((t) => (t.needsReview || (t.rawSms && !t.aiReviewed)) && t.type !== "transfer");
     if (pending.length === 0) {
-      if (!silent) showToast("جميع عملياتك مصنّفة بالفعل");
+      if (!silent) showToast("جميع عملياتك مصنّفة ومراجعة بالفعل");
       return;
     }
 
-    // نجمع المتاجر الفريدة فقط (بدون إرسال نص الرسالة البنكية أو أرقام الحسابات)
-    const uniqueMap = new Map();
-    pending.forEach((t) => {
-      const k = normalizeKey(t.merchant);
-      if (k && !uniqueMap.has(k)) {
-        uniqueMap.set(k, { key: k, merchant: t.merchant, type: t.type, amount: t.amount });
-      }
-    });
-    const batch = Array.from(uniqueMap.values()).slice(0, 20);
-    if (batch.length === 0) return;
+    const batch = pending.slice(0, 15).map((t) => ({
+      txId: t.id,
+      merchant: t.merchant,
+      currentType: t.type,
+      amount: t.amount,
+      detectedBank: t.bank,
+      detectedAccountLast4: t.accountLast4 || "",
+      detectedCardLast4: t.cardLast4 || "",
+      sms: sanitizeSmsForGemini(t.rawSms)
+    }));
+
+    const banksMap = state.banks.map((b) => ({
+      bankName: b.name,
+      accounts: (b.accounts || []).map((a) => ({
+        accountId: a.id,
+        accountName: a.name,
+        accountLast4: a.last4 || "",
+        linkedCards: (a.cards || []).map((c) => c.last4)
+      }))
+    }));
 
     isAiClassifying = true;
     const btn = $("btn-ai-classify-pending");
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "جاري تحليل المتاجر عبر Gemini AI...";
+      btn.textContent = "جاري تحليل الرسائل والربط عبر Gemini AI...";
     }
 
     try {
@@ -1478,16 +1694,19 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       const incCats = getAllIncomeCategories().map((c) => `${c.id}: ${c.label}`).join(" | ");
 
       const prompt = [
-        "أنت مصنّف معاملات مالية خبير بأسماء المتاجر ونقاط البيع في السعودية والخليج.",
-        "صنّف كل عنصر في القائمة التالية بدقة واختر المعرّف (category) الأنسب فقط من القوائم المتاحة.",
-        `فئات المصاريف (type=expense): ${expCats}`,
-        `فئات الدخل (type=income): ${incCats}`,
-        "إذا كانت الجهة محفظة رقمية سعودية (مثل Barq, STC Pay, Urpay, Tiqmo, D360) فاجعل type=transfer و category=transfer.",
-        "اقترح أيضاً cleanName وهو اسم عربي أو واضح ومختصر للمتجر (مثلاً ALANOUD M -> مطعم أو متجر العنود، أو اتركه نفس الاسم إذا كان واضحاً).",
-        "أرجع مصفوفة JSON صالحة فقط بدون أي شرح، بهذا الشكل:",
-        '[{"key":"...","type":"expense|income|transfer","category":"category_id","cleanName":"..."}]',
-        "العناصر:",
-        JSON.stringify(batch)
+        "أنت محلل رسائل بنوك سعودية وخبير تصنيف مالي.",
+        "حلّل كل عنصر في القائمة اعتماداً على نص الرسالة وخريطة بنوك وحسابات وبطاقات المستخدم، والتزم بهذه القواعد:",
+        "1) إذا كانت الرسالة مجرد إشعار من وسيط تقسيط أو بوابة دفع باسترداد سيصل للبنك لاحقاً وليست رسالة البنك الرسمي -> اجعل ignore: true.",
+        "2) إذا كانت الرسالة استرجاع عملية أو استرداد من البنك -> اجعل type: 'refund' و category: 'refund'.",
+        "3) إذا كانت الرسالة شحن محفظة رقمية أو إضافة أموال للمحفظة عبر بطاقة بنك آخر أو حوالة بين حسابات المستخدم -> اجعل type: 'transfer' و category: 'transfer' و shouldLinkCard: false.",
+        "4) فرّق بين رقم الحساب ورقم البطاقة، واختر accountId المطابق من خريطة حسابات المستخدم.",
+        "5) صنّف التاجر بدقة من الفئات المتاحة فقط، واقترح cleanName عربي واضح ومختصر.",
+        `فئات المصاريف (expense): ${expCats}`,
+        `فئات الدخل (income): ${incCats}`,
+        `خريطة بنوك وحسابات وبطاقات المستخدم: ${JSON.stringify(banksMap)}`,
+        "أرجع مصفوفة JSON صالحة فقط بدون أي نص خارجي:",
+        '[{"txId":"...","ignore":false,"type":"expense|income|refund|transfer","category":"cat_id","cleanName":"...","accountId":"...|null","cardLast4":"...|\"\"","shouldLinkCard":false}]',
+        `العمليات: ${JSON.stringify(batch)}`
       ].join("\n");
 
       const { text } = await callGeminiAPI(prompt, { jsonMode: true });
@@ -1499,48 +1718,73 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       let updatedCount = 0;
 
       results.forEach((item) => {
-        if (!item || !item.key) return;
-        const k = normalizeKey(item.key);
-        const type = ["expense", "income", "transfer"].includes(item.type) ? item.type : "expense";
-        let cat = String(item.category || "");
-        if (type === "transfer") cat = "transfer";
-        else if (type === "expense" && !validExpIds.has(cat)) cat = "other_exp";
-        else if (type === "income" && !validIncIds.has(cat)) cat = "other_inc";
+        if (!item || !item.txId) return;
+        const idx = state.transactions.findIndex((t) => t.id === item.txId);
+        if (idx === -1) return;
+        const tx = state.transactions[idx];
 
-        // إذا ظل غير مصنف نتركه للمستخدم بدلاً من فرض تصنيف خاطئ
-        if (cat === "other_exp" || cat === "other_inc") return;
+        if (item.ignore === true) {
+          applyBalanceEffect(tx, -1);
+          state.transactions.splice(idx, 1);
+          updatedCount++;
+          return;
+        }
+
+        applyBalanceEffect(tx, -1);
+
+        const newType = ["expense", "income", "refund", "transfer"].includes(item.type) ? item.type : tx.type;
+        tx.type = newType;
+        if (newType === "transfer") tx.category = "transfer";
+        else if (newType === "refund") tx.category = "refund";
+        else if (newType === "expense" && validExpIds.has(item.category)) tx.category = item.category;
+        else if (newType === "income" && validIncIds.has(item.category)) tx.category = item.category;
 
         const cleanName = String(item.cleanName || "").trim();
-        state.learnedRules[k] = {
-          label: cleanName || (uniqueMap.get(k)?.merchant || k),
-          cleanName: cleanName || "",
-          type,
-          category: cat,
-          byAi: true
-        };
+        if (cleanName.length >= 2) {
+          tx.rawMerchant = tx.rawMerchant || tx.merchant;
+          tx.merchant = cleanName;
+        }
 
-        state.transactions.forEach((tx) => {
-          if (tx.needsReview && normalizeKey(tx.merchant) === k) {
-            applyBalanceEffect(tx, -1);
-            tx.type = type;
-            tx.category = cat;
-            tx.needsReview = false;
-            if (cleanName && cleanName.length >= 2) {
-              tx.rawMerchant = tx.rawMerchant || tx.merchant;
-              tx.merchant = cleanName;
-            }
-            applyBalanceEffect(tx, 1);
-            updatedCount++;
+        if (item.accountId) {
+          const found = findAccountById(item.accountId);
+          if (found) {
+            tx.accountId = found.acc.id;
+            tx.accountName = found.acc.name;
+            tx.accountLast4 = found.acc.last4;
+            tx.bank = found.bank.name;
           }
-        });
+        }
+
+        if (item.cardLast4 && /^\d{4}$/.test(String(item.cardLast4))) {
+          tx.cardLast4 = String(item.cardLast4);
+          if (item.shouldLinkCard === true && tx.accountId) {
+            linkCardToAccount(tx.cardLast4, tx.accountId, tx.cardNetwork || "mada");
+          }
+        }
+
+        tx.aiReviewed = true;
+        tx.needsReview = (tx.category === "other_exp" || tx.category === "other_inc");
+        applyBalanceEffect(tx, 1);
+
+        const ruleKey = normalizeKey(tx.rawMerchant || tx.merchant);
+        if (!tx.needsReview && ruleKey.length >= 2 && newType !== "transfer" && newType !== "refund") {
+          state.learnedRules[ruleKey] = {
+            label: tx.merchant,
+            cleanName: tx.merchant,
+            type: tx.type,
+            category: tx.category,
+            byAi: true
+          };
+        }
+        updatedCount++;
       });
 
       if (updatedCount > 0) {
         saveState();
         renderAll();
-        showToast(`صنّف Gemini ${updatedCount} عملية وحفظها في ذاكرتك`);
+        showToast(`حلّل Gemini ${updatedCount} عملية بنكية بدقة`);
       } else if (!silent) {
-        showToast("لم يتمكن Gemini من الجزم بنوع هذه المتاجر، صنّفها يدوياً لمرة واحدة");
+        showToast("لم يتطلب الأمر تعديلات إضافية");
       }
     } catch (err) {
       if (!silent) showToast(`خطأ Gemini: ${err.message}`);
@@ -1548,7 +1792,7 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
       isAiClassifying = false;
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "تصنيف جميع المتاجر المجهولة تلقائياً عبر Gemini AI";
+        btn.textContent = "تحليل وتصنيف العمليات عبر Gemini AI";
       }
     }
   }
@@ -1556,7 +1800,7 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
   function buildAnonymizedFinanceContext() {
     const f = computeFinancials();
     const now = new Date();
-    const monthExp = state.transactions.filter((t) => t.type === "expense" && isSameMonth(new Date(t.date), now));
+    const monthExp = state.transactions.filter((t) => t.type === "expense" && !isTxExcludedFromBudget(t) && isSameMonth(new Date(t.date), now));
     const catTotals = {};
     const merchTotals = {};
 
@@ -1695,12 +1939,13 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
   }
 
   // ---------------- رسم الواجهات ----------------
-  function renderAll() {
+function renderAll() {
     applyTheme();
     if (!state.onboarded) {
       $("onboarding-screen").classList.remove("hidden");
       $("app-shell").classList.add("hidden");
       $("tabbar-wrap").classList.add("hidden");
+      $("btn-fab-quick-add")?.classList.add("hidden");
       renderOnboarding();
       return;
     }
@@ -1708,10 +1953,13 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     $("onboarding-screen").classList.add("hidden");
     $("app-shell").classList.remove("hidden");
     $("tabbar-wrap").classList.remove("hidden");
+    $("btn-fab-quick-add")?.classList.remove("hidden");
     $("btn-quick-lock").classList.toggle("hidden", !state.pinHash);
-    $("header-mode-label").textContent = state.mode === "freelance"
-      ? "أعمال حرة "
-      : `نظام الراتب (يوم ${state.salaryDay})`;
+
+    const hr = new Date().getHours();
+    const greet = hr < 12 ? "صباح الخير" : (hr < 18 ? "مساء الخير" : "مساء النور");
+    const greetEl = $("header-greeting");
+    if (greetEl) greetEl.textContent = greet;
 
     renderHome();
     renderCategories();
@@ -1720,20 +1968,107 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     renderSettings();
   }
 
+  function renderHourlyTimeline() {
+    const card = $("hourly-timeline-card");
+    if (!card) return;
+    const now = new Date();
+    const todayExp = state.transactions
+      .filter((t) => t.type === "expense" && !isTxExcludedFromBudget(t) && isSameDay(new Date(t.date), now))
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    if (todayExp.length === 0) {
+      card.innerHTML = `
+        <div class="row-between">
+          <b style="font-size:15px;">يومك بالساعات</b>
+          <span style="font-size:12px;color:var(--text-2);">0 عمليات</span>
+        </div>
+        <div class="hourly-track"><div class="hourly-line"></div></div>
+        <div class="hourly-labels"><span>6 الصبح</span><span>الظهر</span><span>6 المغرب</span><span>نص الليل</span></div>
+        <div class="hourly-preview"><span>لا توجد عمليات صرف اليوم حتى الآن</span></div>
+      `;
+      return;
+    }
+
+    const activeTx = todayExp.find((t) => t.id === selectedHourlyTxId) || todayExp[todayExp.length - 1];
+    selectedHourlyTxId = activeTx.id;
+    const activeCat = getCategoryInfo("expense", activeTx.category);
+    const activeTime = new Date(activeTx.date).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" });
+
+    const dotsHtml = todayExp.map((t) => {
+      const d = new Date(t.date);
+      const hrFloat = d.getHours() + d.getMinutes() / 60;
+      const pct = Math.min(95, Math.max(4, ((hrFloat - 6) / 18) * 100));
+      const size = Math.min(18, Math.max(10, Math.round(8 + Math.sqrt(t.amount))));
+      const cat = getCategoryInfo("expense", t.category);
+      const isAct = t.id === activeTx.id;
+      return `<button type="button" class="hourly-dot ${isAct ? "active" : ""}" data-hourly-tx="${esc(t.id)}"
+        style="right:${pct}%;width:${size}px;height:${size}px;background:${cat.color || "var(--brand)"};"
+        aria-label="${esc(t.merchant)}"></button>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div class="row-between">
+        <b style="font-size:15px;">يومك بالساعات</b>
+        <span style="font-size:12px;color:var(--text-2);">${todayExp.length} عمليات</span>
+      </div>
+      <div class="hourly-track">
+        <div class="hourly-line"></div>
+        ${dotsHtml}
+      </div>
+      <div class="hourly-labels"><span>6 الصبح</span><span>الظهر</span><span>6 المغرب</span><span>نص الليل</span></div>
+      <button type="button" class="hourly-preview" id="btn-hourly-open-tx" style="width:100%;background:transparent;border:none;border-top:1px solid var(--border);cursor:pointer;">
+        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:700;">
+          <span style="color:${activeCat.color || "var(--brand)"};">${iconSvg(activeCat.icon, 16)}</span>
+          <span>${esc(activeTx.merchant)} · ${esc(activeCat.label)}</span>
+        </span>
+        <span class="num" style="font-weight:700;color:var(--text-2);">${fmt(activeTx.amount)} ر.س · ${activeTime}</span>
+      </button>
+    `;
+
+    card.querySelectorAll("[data-hourly-tx]").forEach((dot) => {
+      dot.onclick = () => {
+        selectedHourlyTxId = dot.dataset.hourlyTx;
+        renderHourlyTimeline();
+      };
+    });
+    const openBtn = $("btn-hourly-open-tx");
+    if (openBtn) openBtn.onclick = () => openClassifyModal(activeTx.id);
+  }
+
   function renderHome() {
     const f = computeFinancials();
-    $("remaining-today-val").textContent = fmt(f.remainingToday);
-    $("daily-limit-val").textContent = fmt(f.dailyLimit);
-    $("spent-today-val").textContent = fmt(f.spentToday);
+    $("header-mode-label").textContent = state.mode === "freelance"
+      ? `أعمال حرة • باقي ${f.daysLeft} يوم`
+      : `الباقي لراتب يوم ${state.salaryDay}: ${f.daysLeft} يوم`;
+
+    $("remaining-today-val").textContent = Math.round(f.remainingToday).toLocaleString("en-US");
+    $("daily-limit-val").textContent = formatRiyal(f.dailyLimit);
+    $("spent-today-val").textContent = formatRiyal(f.spentToday);
     $("total-balance-val").textContent = fmt(f.totalBalance);
     $("month-income-val").textContent = fmt(f.monthIncome);
     $("month-expense-val").textContent = fmt(f.monthExpense);
-    $("days-left-badge").textContent = `متبقي ${f.daysLeft} يوم`;
+    $("days-left-badge").textContent = `باقي ${f.daysLeft} يوم`;
 
-    const pct = f.dailyLimit > 0 ? Math.min(100, Math.max(0, (f.spentToday / f.dailyLimit) * 100)) : 0;
-    const pBar = $("daily-progress-bar");
-    pBar.style.width = `${pct}%`;
-    pBar.style.background = f.remainingToday < 0 ? "#FCA5A5" : "#FFFFFF";
+    const incPill = $("daily-incoming-pill");
+    if (incPill) {
+      if (f.todayIncoming > 0) {
+        incPill.textContent = `حدّك يشمل +${formatRiyal(f.todayIncoming)} ريال وصلتك اليوم`;
+        incPill.classList.remove("hidden");
+      } else {
+        incPill.classList.add("hidden");
+      }
+    }
+
+    const arc = $("daily-ring-arc");
+    if (arc) {
+      const circumference = 2 * Math.PI * 94;
+      const ratio = f.dailyLimit > 0 ? Math.min(1, Math.max(0, f.spentToday / f.dailyLimit)) : 0;
+      arc.setAttribute("stroke-dasharray", circumference.toFixed(2));
+      arc.setAttribute("stroke-dashoffset", (circumference * (1 - ratio)).toFixed(2));
+      arc.style.stroke = f.remainingToday < 0 ? "var(--danger)" : "var(--brand)";
+    }
+
+    renderHourlyTimeline();
 
     const banner = $("runway-banner");
     if (f.totalBalance <= 0 && f.upcomingRecurringIncome <= 0) {
@@ -1751,14 +2086,17 @@ if (tx.needsReview && state.geminiApiKey && state.geminiAutoClassify) {
     if (f.unpaidCommitments > 0) hintParts.push(`محجوز للالتزامات: ${fmt(f.unpaidCommitments)} ر.س`);
     if (f.upcomingRecurringIncome > 0) hintParts.push(`دخل ثابت قادم: +${fmt(f.upcomingRecurringIncome)} ر.س`);
     $("commitments-reserved-hint").textContent = hintParts.join(" • ");
-const flatAccs = getAllFlatAccounts();
-    $("banks-collapsed-count").textContent = `${flatAccs.length} حساب`;
+
+    const flatAccs = getAllFlatAccounts();
+    const totalCards = flatAccs.reduce((s, item) => s + (item.acc.cards || []).length, 0);
+    $("banks-collapsed-count").textContent = `${flatAccs.length} حساب · ${totalCards} بطاقة`;
     $("banks-collapsed-summary").textContent = state.banks.length === 0
       ? `الرصيد المتوفر ${fmt(f.totalBalance)} ر.س • اضغط للإدارة`
-      : `${state.banks.length} بنك • الإجمالي ${fmt(f.totalBalance)} ر.س`;
+      : `${state.banks.length} بنك • الإجمالي المحسوب ${fmt(f.totalBalance)} ر.س`;
     $("banks-expanded-panel").classList.toggle("hidden", !banksExpanded);
     $("banks-chevron").classList.toggle("open", banksExpanded);
     $("btn-toggle-banks").setAttribute("aria-expanded", String(banksExpanded));
+
     const banksContainer = $("banks-accounts-list");
     let html = "";
 
@@ -1773,31 +2111,35 @@ const flatAccs = getAllFlatAccounts();
                 <div style="font-size:11.5px;color:var(--text-2);">أضف بنوكك وحساباتك ليُخصم منها تلقائياً</div>
               </div>
             </div>
-            <div style="text-align:left;">
-              <div class="num" style="font-weight:800;font-size:16px;color:var(--brand);">${fmt(f.unallocatedBalance)} <span style="font-size:11px;">ر.س</span></div>
-            </div>
+            <div class="num" style="font-weight:800;font-size:16px;color:var(--brand);">${fmt(f.unallocatedBalance)} <span style="font-size:11px;">ر.س</span></div>
           </div>
         </div>
       `;
     }
 
     state.banks.forEach((b) => {
-      const bankSum = (b.accounts || []).reduce((s, a) => s + (Number(a.balance) || 0), 0);
-      const subRows = (b.accounts || []).map((a) => `
-        <button class="sub-acc-row" data-edit-bank="${esc(b.id)}" data-edit-sub="${esc(a.id)}">
-          <div>
-            <div style="font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:6px;">
-              <span>${esc(a.name)}</span>
-              ${a.last4 ? `<span class="badge badge-info num" style="padding:2px 7px;font-size:11px;">*${esc(a.last4)}</span>` : ""}
+      const bankSum = (b.accounts || []).filter((a) => !a.excluded).reduce((s, a) => s + (Number(a.balance) || 0), 0);
+      const subRows = (b.accounts || []).map((a) => {
+        const cardsBadges = (a.cards || []).map((c) =>
+          `<span class="badge" style="background:var(--surface-solid);color:var(--text-2);padding:2px 6px;font-size:10.5px;">${iconSvg("card", 11)} *${esc(c.last4)}</span>`
+        ).join("");
+        return `
+          <button class="sub-acc-row" data-detail-bank="${esc(b.id)}" data-detail-sub="${esc(a.id)}">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span>${esc(a.name)}</span>
+                ${a.last4 ? `<span class="badge badge-info num" style="padding:2px 7px;font-size:11px;">حساب *${esc(a.last4)}</span>` : ""}
+                ${a.excluded ? `<span class="excluded-tag">ما تنحسب</span>` : ""}
+              </div>
+              ${cardsBadges ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${cardsBadges}</div>` : ""}
+              ${a.smsBalance !== null ? `<div style="font-size:11px;color:var(--text-2);margin-top:3px;">آخر رصيد بالرسالة: <span class="num">${fmt(a.smsBalance)}</span></div>` : ""}
             </div>
-            ${a.smsBalance !== null ? `<div style="font-size:11px;color:var(--text-2);margin-top:2px;">آخر رصيد بالرسالة: <span class="num">${fmt(a.smsBalance)}</span></div>` : ""}
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="num" style="font-weight:800;font-size:15px;">${fmt(a.balance)} <span style="font-size:11px;font-weight:500;">ر.س</span></span>
-            <span style="color:var(--text-3);">${iconSvg("edit", 14)}</span>
-          </div>
-        </button>
-      `).join("");
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="num" style="font-weight:800;font-size:15px;">${fmt(a.balance)} <span style="font-size:11px;font-weight:500;">ر.س</span></span>
+            </div>
+          </button>
+        `;
+      }).join("");
 
       html += `
         <div class="bank-card">
@@ -1824,14 +2166,14 @@ const flatAccs = getAllFlatAccounts();
     banksContainer.querySelectorAll("[data-add-sub-bank]").forEach((btn) => {
       btn.onclick = () => openSubAccountModal(btn.dataset.addSubBank, null);
     });
-    banksContainer.querySelectorAll("[data-edit-sub]").forEach((btn) => {
-      btn.onclick = () => openSubAccountModal(btn.dataset.editBank, btn.dataset.editSub);
+    banksContainer.querySelectorAll("[data-detail-sub]").forEach((btn) => {
+      btn.onclick = () => openAccountDetailModal(btn.dataset.detailBank, btn.dataset.detailSub, "current");
     });
     banksContainer.querySelectorAll("[data-del-bank]").forEach((btn) => {
       btn.onclick = () => {
         const b = state.banks.find((x) => x.id === btn.dataset.delBank);
         if (!b) return;
-        if (!confirm(`حذف "${b.name}" وجميع الحسابات بداخله؟`)) return;
+        if (!confirm(`حذف "${b.name}" وجميع الحسابات والبطاقات بداخله؟`)) return;
         state.banks = state.banks.filter((x) => x.id !== b.id);
         saveState();
         renderAll();
@@ -1839,7 +2181,6 @@ const flatAccs = getAllFlatAccounts();
       };
     });
 
-    // بطاقة التعلّم الذكي
     const pending = state.transactions.filter((t) => t.needsReview);
     const pendingSec = $("pending-review-section");
     if (pending.length === 0) {
@@ -1854,6 +2195,7 @@ const flatAccs = getAllFlatAccounts();
         const quickCats = isInc
           ? getAllIncomeCategories().slice(0, 3).map((c) => ({ label: c.label, icon: c.icon, type: "income", cat: c.id }))
           : getAllExpenseCategories().slice(0, 5).map((c) => ({ label: c.label, icon: c.icon, type: "expense", cat: c.id }));
+        quickCats.push({ label: "استرجاع", icon: "refund", type: "refund", cat: "refund" });
         quickCats.push({ label: "تحويل داخلي", icon: "transfer", type: "transfer", cat: "transfer" });
 
         return `
@@ -1862,7 +2204,9 @@ const flatAccs = getAllFlatAccounts();
               <div style="font-weight:700;font-size:14px;">${esc(t.merchant)}</div>
               <div class="num ${isInc ? "amt-in" : "amt-out"}" style="font-weight:800;">${isInc ? "+" : "-"}${fmt(t.amount)} ر.س</div>
             </div>
-            <div style="font-size:11px;color:var(--text-2);margin-top:2px;">${esc(t.bank)} ${t.accountLast4 ? "• *" + esc(t.accountLast4) : ""}</div>
+            <div style="font-size:11px;color:var(--text-2);margin-top:2px;">
+              ${esc(t.bank)} ${t.accountLast4 ? "• حساب *" + esc(t.accountLast4) : ""} ${t.cardLast4 ? "• بطاقة *" + esc(t.cardLast4) : ""}
+            </div>
             <div class="chip-row">
               ${quickCats.map((o) => `
                 <button class="tag-btn" data-qlearn-id="${esc(t.id)}" data-qlearn-type="${o.type}" data-qlearn-cat="${o.cat}">
@@ -1879,29 +2223,30 @@ const flatAccs = getAllFlatAccounts();
       });
     }
 
-    // سجل العمليات
     const filtered = state.transactions.filter((t) => currentTxFilter === "all" || t.type === currentTxFilter);
     const listEl = $("transactions-list");
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="empty-box">لا توجد عمليات مسجلة بعد.<br/>بمجرد وصول أول رسالة بنكية للآيفون ستظهر جميع عملياتك وبنوكك هنا تلقائياً.</div>`;
+      listEl.innerHTML = `<div class="empty-box">لا توجد عمليات مسجلة بعد.<br/>بمجرد وصول أول رسالة بنكية أو إضافة عملية ستظهر هنا تلقائياً.</div>`;
     } else {
       listEl.innerHTML = filtered.slice(0, 80).map((t) => {
         const cat = getCategoryInfo(t.type, t.category);
         const dt = new Date(t.date);
         const dateStr = dt.toLocaleDateString("ar-SA", { month: "short", day: "numeric" });
         const timeStr = dt.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-        const sign = t.type === "income" ? "+" : (t.type === "transfer" ? "⇄ " : "-");
-        const amtClass = t.type === "income" ? "amt-in" : (t.type === "transfer" ? "amt-tr" : "amt-out");
+        const sign = (t.type === "income" || t.type === "refund") ? "+" : (t.type === "transfer" ? "⇄ " : "-");
+        const amtClass = t.type === "income" ? "amt-in" : (t.type === "refund" ? "amt-ref" : (t.type === "transfer" ? "amt-tr" : "amt-out"));
+        const tint = cat.color || "var(--brand)";
 
         return `
           <button class="tx-item" data-open-tx="${esc(t.id)}">
-            <div class="tx-ico">${iconSvg(cat.icon, 20)}</div>
+            <div class="tx-ico" style="color:${tint};background:${tint}1A;">${iconSvg(cat.icon, 20)}</div>
             <div class="tx-main">
               <div class="tx-title">${esc(t.merchant)}</div>
               <div class="tx-meta">
                 <span>${esc(cat.label)}</span>
                 <span>•</span>
                 <span>${esc(t.bank)}</span>
+                ${t.cardLast4 ? `<span>• بطاقة *${esc(t.cardLast4)}</span>` : ""}
                 <span>•</span>
                 <span>${dateStr} ${timeStr}</span>
               </div>
@@ -1917,17 +2262,24 @@ const flatAccs = getAllFlatAccounts();
     }
   }
 
-  // ---------------- تبويب الفئات ----------------
   function renderCategories() {
     const now = new Date();
     const scopedTxs = currentCatPeriod === "month"
-      ? state.transactions.filter((t) => isSameMonth(new Date(t.date), now))
-      : state.transactions;
+      ? state.transactions.filter((t) => isSameMonth(new Date(t.date), now) && !isTxExcludedFromBudget(t))
+      : state.transactions.filter((t) => !isTxExcludedFromBudget(t));
+
+    const totalExp = scopedTxs.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+    const totalInc = scopedTxs.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+    const subtitleEl = $("cat-cycle-total-subtitle");
+    if (subtitleEl) {
+      subtitleEl.textContent = `كل صرف الفئات ${currentCatPeriod === "month" ? "هالدورة" : "الإجمالي"} ${formatRiyal(totalExp)} ريال`;
+    }
 
     const allCats = [
       ...getAllExpenseCategories().map((c) => ({ ...c, type: "expense" })),
       ...getAllIncomeCategories().map((c) => ({ ...c, type: "income" })),
-      { id: "transfer", label: "التحويلات الداخلية", icon: "transfer", type: "transfer" }
+      { id: "refund", label: "الاسترجاعات", icon: "refund", color: "#0E6B4C", type: "refund" },
+      { id: "transfer", label: "التحويلات الداخلية", icon: "transfer", color: "#2563EB", type: "transfer" }
     ];
 
     const visibleCats = allCats.filter((c) => currentCatFilter === "all" || c.type === currentCatFilter);
@@ -1935,28 +2287,35 @@ const flatAccs = getAllFlatAccounts();
 
     grid.innerHTML = visibleCats.map((cat) => {
       const matchingTxs = scopedTxs.filter((t) =>
-        cat.type === "transfer" ? t.type === "transfer" : (t.type === cat.type && t.category === cat.id)
+        (cat.type === "transfer" || cat.type === "refund")
+          ? t.type === cat.type
+          : (t.type === cat.type && t.category === cat.id)
       );
       const count = matchingTxs.length;
       const total = matchingTxs.reduce((s, t) => s + t.amount, 0);
-      const isCustom = (state.customCategories || []).some((cc) => cc.id === cat.id);
-      const boxClass = cat.type === "transfer" ? "is-transfer" : (cat.type === "income" ? "is-income" : "is-expense");
+      const baseDenom = cat.type === "income" ? totalInc : totalExp;
+      const pct = baseDenom > 0 && (cat.type === "expense" || cat.type === "income")
+        ? Math.round((total / baseDenom) * 100)
+        : 0;
+      const color = cat.color || "#0E6B4C";
 
       return `
         <button class="cat-card" data-open-cat="${esc(cat.id)}" data-open-cat-type="${esc(cat.type)}">
-          <div class="row-between" style="width:100%;">
-            <div class="cat-icon-box ${boxClass}">${iconSvg(cat.icon, 20)}</div>
-            <span class="badge ${count > 0 ? "badge-brand" : ""}" style="${count === 0 ? "background:var(--surface-2);color:var(--text-2);" : ""}">
-              ${count} عملية
-            </span>
+          <div class="cat-card-top">
+            <div class="cat-icon-box" style="background:${color}1C;color:${color};">${iconSvg(cat.icon, 20)}</div>
+            <span class="cat-pct num" style="color:${color};">${pct}%</span>
           </div>
           <div style="width:100%;">
-            <div style="font-weight:700;font-size:14px;margin-bottom:3px;display:flex;align-items:center;gap:5px;">
-              <span>${esc(cat.label)}</span>
-              ${isCustom ? `<span style="font-size:10px;color:var(--brand);">(مخصصة)</span>` : ""}
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:2px;">${esc(cat.label)}</div>
+            <div class="num" style="font-weight:900;font-size:17px;color:var(--text);">
+              ${formatRiyal(total)} <span style="font-size:11.5px;font-weight:600;color:var(--text-2);">ريال</span>
             </div>
-            <div class="num" style="font-weight:800;font-size:15px;color:${cat.type === "income" ? "var(--brand)" : (cat.type === "transfer" ? "var(--info)" : "var(--text)")};">
-              ${fmt(total)} <span style="font-size:11px;font-weight:500;">ر.س</span>
+            <div class="cat-mini-track">
+              <div class="cat-mini-fill" style="width:${Math.min(100, pct)}%;background:${color};"></div>
+            </div>
+            <div class="cat-card-foot">
+              <span>${count} عمليات</span>
+              <span class="cat-card-link">التفاصيل &lsaquo;</span>
             </div>
           </div>
         </button>
@@ -1978,7 +2337,7 @@ const flatAccs = getAllFlatAccounts();
       $("ai-analysis-output").classList.remove("hidden");
     }
     const now = new Date();
-    const monthExp = state.transactions.filter((t) => t.type === "expense" && isSameMonth(new Date(t.date), now));
+    const monthExp = state.transactions.filter((t) => t.type === "expense" && !isTxExcludedFromBudget(t) && isSameMonth(new Date(t.date), now));
     const totalExp = monthExp.reduce((s, t) => s + t.amount, 0);
 
     if (monthExp.length === 0) {
@@ -2037,7 +2396,7 @@ const flatAccs = getAllFlatAccounts();
       { id: "evening", label: "المساء", sub: "5م-10م", sum: 0, count: 0 },
       { id: "night", label: "آخر الليل", sub: "10م-6ص", sum: 0, count: 0 }
     ];
-    state.transactions.filter((t) => t.type === "expense").forEach((t) => {
+    state.transactions.filter((t) => t.type === "expense" && !isTxExcludedFromBudget(t)).forEach((t) => {
       const h = new Date(t.date).getHours();
       let idx = 3;
       if (h >= 6 && h < 12) idx = 0;
@@ -2098,7 +2457,7 @@ const flatAccs = getAllFlatAccounts();
       if (t.type === "transfer") return;
       const b = t.bank || "غير محدد";
       if (!bankStats[b]) bankStats[b] = { in: 0, out: 0 };
-      if (t.type === "income") bankStats[b].in += t.amount;
+      if (t.type === "income" || t.type === "refund") bankStats[b].in += t.amount;
       else bankStats[b].out += t.amount;
     });
     const bankEntries = Object.entries(bankStats);
@@ -2272,7 +2631,7 @@ const flatAccs = getAllFlatAccounts();
     $("btn-toggle-pin").textContent = state.pinHash ? "إلغاء القفل" : "تعيين رمز";
 const hasGeminiKey = Boolean(state.geminiApiKey);
     $("set-gemini-key").value = state.geminiApiKey || "";
-    $("set-gemini-model").value = state.geminiModel || "gemini-3.5-flash-lite";
+    $("set-gemini-model").value = state.geminiModel || "gemini-2.5-flash";
     $("set-gemini-auto").checked = state.geminiAutoClassify !== false;
     $("gemini-status-badge").textContent = hasGeminiKey ? "مربوط ومفعّل" : "غير مربوط";
     $("gemini-status-badge").className = `badge ${hasGeminiKey ? "badge-brand" : ""}`;
@@ -2456,10 +2815,12 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
     $("comm-deposit-acc-wrap").classList.toggle("hidden", !isInc);
   }
 
-  function openAddBankModal() {
+function openAddBankModal() {
     $("new-bank-name").value = "";
     $("new-bank-acc-name").value = "الحساب الجاري";
     $("new-bank-acc-last4").value = "";
+    $("new-bank-card-last4").value = "";
+    $("new-bank-acc-type").value = "checking";
     $("new-bank-acc-bal").value = "";
     const hasUnalloc = state.unallocatedBalance > 0;
     $("new-bank-deduct-wrap").classList.toggle("hidden", !hasUnalloc);
@@ -2470,6 +2831,28 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
     openModal("modal-add-bank");
   }
 
+  function renderTempSubAccCards() {
+    const box = $("sub-acc-cards-list");
+    if (!box) return;
+    if (tempSubAccCards.length === 0) {
+      box.innerHTML = `<span style="font-size:12px;color:var(--text-2);">لا توجد بطاقات مربوطة بهذا الحساب بعد</span>`;
+      return;
+    }
+    box.innerHTML = tempSubAccCards.map((c, idx) => `
+      <span class="linked-card-chip num">
+        ${iconSvg("card", 13)}
+        <span>*${esc(c.last4)}</span>
+        <button type="button" data-rm-temp-card="${idx}" style="border:none;background:none;color:var(--danger);font-weight:800;cursor:pointer;padding:0 2px;">✕</button>
+      </span>
+    `).join("");
+    box.querySelectorAll("[data-rm-temp-card]").forEach((btn) => {
+      btn.onclick = () => {
+        tempSubAccCards.splice(Number(btn.dataset.rmTempCard), 1);
+        renderTempSubAccCards();
+      };
+    });
+  }
+
   function openSubAccountModal(bankId, accId = null) {
     const bank = state.banks.find((b) => b.id === bankId);
     if (!bank) return;
@@ -2478,8 +2861,18 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
     $("sub-acc-id").value = acc ? acc.id : "";
     $("sub-acc-modal-title").textContent = acc ? `تعديل حساب في ${bank.name}` : `إضافة حساب جديد في ${bank.name}`;
     $("sub-acc-name").value = acc ? acc.name : "";
+    $("sub-acc-type").value = acc ? (acc.accountType || "checking") : "checking";
     $("sub-acc-last4").value = acc ? acc.last4 : "";
     $("sub-acc-bal").value = acc ? acc.balance : "";
+    $("sub-acc-limit").value = acc && acc.creditLimit ? acc.creditLimit : "";
+    $("sub-acc-stmt-day").value = acc && acc.statementDay ? acc.statementDay : 7;
+    $("sub-acc-due-day").value = acc && acc.dueDay ? acc.dueDay : 25;
+    $("sub-acc-excluded").checked = Boolean(acc && acc.excluded);
+    $("sub-acc-credit-wrap").classList.toggle("hidden", $("sub-acc-type").value !== "credit");
+    $("sub-acc-new-card-last4").value = "";
+    tempSubAccCards = acc && Array.isArray(acc.cards) ? acc.cards.map((c) => ({ ...c })) : [];
+    renderTempSubAccCards();
+
     $("btn-delete-sub-acc").classList.toggle("hidden", !acc);
 
     const showDeduct = !acc && state.unallocatedBalance > 0;
@@ -2489,6 +2882,191 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
       $("sub-acc-deduct-label").textContent = `خصم المبلغ من الرصيد غير الموزّع (${fmt(state.unallocatedBalance)} ر.س)`;
     }
     openModal("modal-sub-account");
+  }
+
+  function openAccountDetailModal(bankId, accId, cycle = "current") {
+    const bank = state.banks.find((b) => b.id === bankId);
+    const acc = bank?.accounts?.find((a) => a.id === accId);
+    if (!bank || !acc) return;
+
+    activeDetailBankId = bankId;
+    activeDetailAccId = accId;
+    activeDetailCycle = cycle;
+
+    $("acc-det-title").textContent = acc.name;
+    $("acc-det-cycle-curr").classList.toggle("active", cycle === "current");
+    $("acc-det-cycle-prev").classList.toggle("active", cycle === "previous");
+
+    const now = new Date();
+    const targetDate = cycle === "current"
+      ? new Date(now.getFullYear(), now.getMonth(), 1)
+      : new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const cycleKey = `${targetDate.getFullYear()}-${String(targetDate.getMonth() + 1).padStart(2, "0")}`;
+
+    const scoped = state.transactions.filter((t) => {
+      const d = new Date(t.date);
+      const belongs = t.accountId === acc.id || t.fromAccountId === acc.id || t.toAccountId === acc.id;
+      return belongs && d.getFullYear() === targetDate.getFullYear() && d.getMonth() === targetDate.getMonth();
+    });
+
+    const spent = scoped.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+    const incoming = scoped.filter((t) => t.type === "income" || t.type === "refund").reduce((s, t) => s + t.amount, 0);
+    const internalOut = scoped.filter((t) => t.type === "transfer" && t.fromAccountId === acc.id).reduce((s, t) => s + t.amount, 0);
+    const net = incoming - spent;
+
+    const cardsPills = (acc.cards || []).map((c) =>
+      `<span class="mask-pill num">بطاقة ••${esc(c.last4)}</span>`
+    ).join("");
+
+    let creditHtml = "";
+    if (acc.accountType === "credit") {
+      const stmtDay = Number(acc.statementDay) || 7;
+      const dueDay = Number(acc.dueDay) || 25;
+      const limit = Number(acc.creditLimit) || 0;
+      const isPaid = (acc.paidCycles || []).includes(cycleKey);
+      const billed = scoped.filter((t) => t.type === "expense" && new Date(t.date).getDate() <= stmtDay).reduce((s, t) => s + t.amount, 0);
+      const unbilled = Math.max(0, spent - billed);
+      const owed = isPaid ? 0 : Math.max(0, spent - incoming);
+      const available = limit > 0 ? Math.max(0, limit - owed) : 0;
+      const utilPct = limit > 0 ? Math.min(100, Math.round((owed / limit) * 100)) : 0;
+
+      let dueDate = new Date(now.getFullYear(), now.getMonth(), dueDay);
+      if (now.getDate() > dueDay) dueDate = new Date(now.getFullYear(), now.getMonth() + 1, dueDay);
+      const daysToDue = Math.max(0, Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24)));
+      const dueLabel = dueDate.toLocaleDateString("ar-SA", { day: "numeric", month: "long" });
+
+      creditHtml = `
+        <div class="card" style="margin-top:12px;padding:16px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <b style="font-size:14px;display:inline-flex;align-items:center;gap:6px;">${iconSvg("card", 16)} ائتمانية</b>
+            <span class="badge ${isPaid ? "badge-brand" : "badge-warn"}">${isPaid ? "مسدّدة هالدورة" : "مستحقة"}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-2);">عليك للبطاقة</div>
+          <div class="num" style="font-size:30px;font-weight:900;margin:2px 0 12px;">${formatRiyal(owed)} <span style="font-size:13px;font-weight:600;color:var(--text-2);">ريال</span></div>
+          <div style="background:var(--surface-2);border-radius:14px;padding:10px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row-between"><span>مطلوب في هالكشف</span><b class="num">${formatRiyal(billed)} ريال</b></div>
+            <div class="row-between"><span>بعد الكشف (للكشف الجاي)</span><b class="num">${formatRiyal(unbilled)} ريال</b></div>
+          </div>
+          ${limit > 0 ? `
+            <div class="cat-mini-track" style="height:7px;margin-top:12px;">
+              <div class="cat-mini-fill" style="width:${utilPct}%;background:var(--brand);"></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-2);margin-bottom:10px;">المتاح <b class="num">${formatRiyal(available)}</b> من حدّ <b class="num">${formatRiyal(limit)}</b></div>
+          ` : ""}
+          <div style="background:var(--surface-2);border-radius:12px;padding:9px 12px;font-size:12px;color:var(--text-2);margin:10px 0;">
+            السداد ${dueLabel} · بعد ${daysToDue} يوماً
+          </div>
+          <button type="button" class="btn-ghost" id="btn-acc-mark-paid" style="width:100%;justify-content:center;padding:11px;font-size:13px;">
+            ${isPaid ? "إلغاء تسجيل السداد" : "سجّلت سداد"}
+          </button>
+        </div>
+      `;
+    }
+
+    $("acc-det-body").innerHTML = `
+      <div class="account-hero-card">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <div style="font-size:18px;font-weight:800;">${esc(bank.name)} · ${esc(acc.name)}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+              ${acc.last4 ? `<span class="mask-pill num">حساب ••${esc(acc.last4)}</span>` : ""}
+              ${cardsPills}
+            </div>
+          </div>
+          <span style="opacity:.85;">${iconSvg("card", 22)}</span>
+        </div>
+
+        <div style="text-align:center;margin:18px 0 6px;">
+          <div style="font-size:12px;opacity:.75;">صرفت منها</div>
+          <div class="num" style="font-size:40px;font-weight:900;line-height:1.1;">${formatRiyal(spent)} <span style="font-size:14px;font-weight:600;">ريال</span></div>
+          <div style="font-size:12px;opacity:.72;margin-top:4px;">${scoped.length} عملية · الرصيد الحالي ${formatRiyal(acc.balance)} ريال</div>
+        </div>
+
+        <div class="account-hero-stats">
+          <div><div style="font-size:11px;opacity:.75;">نزل فيها</div><b class="num">${formatRiyal(incoming)}</b></div>
+          <div><div style="font-size:11px;opacity:.75;">لحساباتك</div><b class="num">${formatRiyal(internalOut)}</b></div>
+          <div><div style="font-size:11px;opacity:.75;">نزل − خرج</div><b class="num">${net >= 0 ? "+" : ""}${formatRiyal(net)}</b></div>
+        </div>
+      </div>
+
+      ${creditHtml}
+
+      <div class="card" style="margin-top:12px;padding:14px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <b style="font-size:13.5px;">البطاقات المربوطة بهذا الحساب</b>
+          <button type="button" class="btn-ghost" id="btn-acc-det-quick-link">+ ربط بطاقة</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${(acc.cards || []).length > 0
+            ? (acc.cards || []).map((c) => `<span class="linked-card-chip num">${iconSvg("card", 13)} *${esc(c.last4)}</span>`).join("")
+            : `<span style="font-size:12px;color:var(--text-2);">اربط رقم البطاقة (آخر 4 أرقام) ليُخصم ويُضاف تلقائياً من هذا الحساب</span>`}
+        </div>
+      </div>
+
+      <div class="card row-between" style="margin-top:12px;padding:14px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;">${iconSvg("eyeOff", 16)} ما تنحسب</div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:2px;">بطاقة عمل أو حساب منفصل؟ خلّ رسائلها برا حسابك اليومي</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="toggle-acc-det-excluded" ${acc.excluded ? "checked" : ""} />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+    `;
+
+    $("toggle-acc-det-excluded").onchange = (e) => {
+      acc.excluded = e.target.checked;
+      saveState();
+      renderAll();
+      showToast(acc.excluded ? "تم استبعاد الحساب من الحسبة اليومية" : "تم إعادة الحساب للحسبة اليومية");
+    };
+
+    $("btn-acc-det-quick-link").onclick = () => {
+      const raw = prompt("أدخل آخر 4 أرقام للبطاقة المراد ربطها بهذا الحساب:");
+      if (!raw) return;
+      const clean4 = toWesternDigits(raw).replace(/\D/g, "").slice(0, 4);
+      if (clean4.length !== 4) return showToast("أدخل 4 أرقام صحيحة");
+      linkCardToAccount(clean4, acc.id, "mada");
+      saveState();
+      renderAll();
+      openAccountDetailModal(bankId, accId, cycle);
+      showToast(`تم ربط البطاقة *${clean4} بالحساب`);
+    };
+
+    const paidBtn = $("btn-acc-mark-paid");
+    if (paidBtn) {
+      paidBtn.onclick = () => {
+        acc.paidCycles = acc.paidCycles || [];
+        if (acc.paidCycles.includes(cycleKey)) {
+          acc.paidCycles = acc.paidCycles.filter((k) => k !== cycleKey);
+        } else {
+          acc.paidCycles.push(cycleKey);
+        }
+        saveState();
+        renderAll();
+        openAccountDetailModal(bankId, accId, cycle);
+      };
+    }
+
+    openModal("modal-account-detail");
+  }
+
+  function openQuickAddModal() {
+    $("qa-type").value = "expense";
+    $("qa-amount").value = "";
+    $("qa-merchant").value = "";
+    $("qa-sms-text").value = "";
+    populateCategorySelect($("qa-category"), "expense");
+    const flat = getAllFlatAccounts();
+    $("qa-account").innerHTML = `<option value="">الرصيد العام (تلقائي)</option>` +
+      flat.map(({ bank, acc }) => `<option value="${esc(acc.id)}">${esc(bank.name)} — ${esc(acc.name)} ${acc.last4 ? "(*" + esc(acc.last4) + ")" : ""}</option>`).join("");
+    $("seg-qa-manual").classList.add("active");
+    $("seg-qa-sms").classList.remove("active");
+    $("qa-manual-box").classList.remove("hidden");
+    $("qa-sms-box").classList.add("hidden");
+    $("qa-cat-wrap").classList.remove("hidden");
+    openModal("modal-quick-add");
   }
 
   function openAllocateModal() {
@@ -2558,7 +3136,7 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
       ? state.transactions.filter((t) => isSameMonth(new Date(t.date), now))
       : state.transactions;
     const txs = scopedTxs.filter((t) =>
-      catType === "transfer" ? t.type === "transfer" : (t.type === catType && t.category === catId)
+      (catType === "transfer" || catType === "refund") ? t.type === catType : (t.type === catType && t.category === catId)
     );
     const sum = txs.reduce((s, t) => s + t.amount, 0);
 
@@ -2614,7 +3192,7 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
     selectEl.innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("");
   }
 
-  function openClassifyModal(txId) {
+function openClassifyModal(txId) {
     const tx = state.transactions.find((t) => t.id === txId);
     if (!tx) return;
     $("cls-tx-id").value = tx.id;
@@ -2623,14 +3201,33 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
         <b>${esc(tx.merchant)}</b>
         <b class="num" style="color:var(--brand);">${fmt(tx.amount)} ر.س</b>
       </div>
-      <div style="color:var(--text-2);margin-top:4px;font-size:12px;">${esc(tx.bank)} ${tx.accountLast4 ? "• *" + esc(tx.accountLast4) : ""}</div>
-      ${tx.rawSms ? `<div style="margin-top:8px;padding:8px;background:var(--surface-2);border-radius:10px;font-size:11px;color:var(--text-2);">${esc(tx.rawSms)}</div>` : ""}
+      <div style="color:var(--text-2);margin-top:4px;font-size:12px;">
+        ${esc(tx.bank)} ${tx.accountLast4 ? "• حساب *" + esc(tx.accountLast4) : ""} ${tx.cardLast4 ? "• بطاقة *" + esc(tx.cardLast4) : ""}
+      </div>
+      ${tx.rawSms ? `<div style="margin-top:8px;padding:8px;background:var(--surface-2);border-radius:10px;font-size:11px;color:var(--text-2);white-space:pre-line;">${esc(tx.rawSms)}</div>` : ""}
     `;
+
     $("cls-type").value = tx.type;
+    const flat = getAllFlatAccounts();
+    $("cls-account").innerHTML = `<option value="">بدون حساب محدد</option>` +
+      flat.map(({ bank, acc }) => `<option value="${esc(acc.id)}">${esc(bank.name)} — ${esc(acc.name)} ${acc.last4 ? "(*" + esc(acc.last4) + ")" : ""}</option>`).join("");
+    $("cls-account").value = tx.accountId || "";
+
+    const linkWrap = $("cls-link-card-wrap");
+    if (tx.cardLast4 && tx.type !== "transfer") {
+      linkWrap.classList.remove("hidden");
+      $("cls-link-card-label").textContent = `اربط البطاقة (*${tx.cardLast4}) بالحساب المختار تلقائياً لكل العمليات القادمة`;
+      $("cls-link-card-check").checked = !findCardByLast4(tx.cardLast4);
+    } else {
+      linkWrap.classList.add("hidden");
+      $("cls-link-card-check").checked = false;
+    }
+
     const updateClsUI = () => {
       const t = $("cls-type").value;
-      $("cls-cat-wrap").classList.toggle("hidden", t === "transfer");
-      if (t !== "transfer") {
+      const hideCat = (t === "transfer" || t === "refund");
+      $("cls-cat-wrap").classList.toggle("hidden", hideCat);
+      if (!hideCat) {
         populateCategorySelect($("cls-category"), t);
         $("cls-category").value = tx.category;
       }
@@ -2799,11 +3396,98 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
       btn.onclick = () => { $("new-bank-name").value = btn.dataset.pickBank; };
     });
 
+$("btn-quick-banks").onclick = () => {
+      banksExpanded = true;
+      renderHome();
+      $("home-banks-anchor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    $("btn-fab-quick-add").onclick = openQuickAddModal;
+    $("seg-qa-manual").onclick = () => {
+      $("seg-qa-manual").classList.add("active");
+      $("seg-qa-sms").classList.remove("active");
+      $("qa-manual-box").classList.remove("hidden");
+      $("qa-sms-box").classList.add("hidden");
+    };
+    $("seg-qa-sms").onclick = () => {
+      $("seg-qa-sms").classList.add("active");
+      $("seg-qa-manual").classList.remove("active");
+      $("qa-sms-box").classList.remove("hidden");
+      $("qa-manual-box").classList.add("hidden");
+    };
+    $("qa-type").onchange = () => {
+      const t = $("qa-type").value;
+      $("qa-cat-wrap").classList.toggle("hidden", t === "refund");
+      if (t !== "refund") populateCategorySelect($("qa-category"), t);
+    };
+    $("btn-qa-save-manual").onclick = () => {
+      const type = $("qa-type").value;
+      const amount = +(parseFloat(toWesternDigits($("qa-amount").value)) || 0).toFixed(2);
+      const merchant = $("qa-merchant").value.trim() || (type === "refund" ? "استرجاع عملية" : "عملية يدوية");
+      if (amount <= 0) return showToast("أدخل مبلغاً صحيحاً");
+      const accId = $("qa-account").value || null;
+      const found = findAccountById(accId);
+      const tx = {
+        id: uid(),
+        type,
+        amount,
+        foreignAmount: "",
+        merchant,
+        bank: found ? found.bank.name : "عملية يدوية",
+        accountName: found ? found.acc.name : "",
+        accountLast4: found ? found.acc.last4 : "",
+        cardLast4: "",
+        accountId: found ? found.acc.id : null,
+        category: type === "refund" ? "refund" : $("qa-category").value,
+        date: new Date().toISOString(),
+        rawSms: "",
+        needsReview: false,
+        aiReviewed: true,
+        fingerprint: ""
+      };
+      applyBalanceEffect(tx, 1);
+      state.transactions.unshift(tx);
+      saveState();
+      closeModal("modal-quick-add");
+      renderAll();
+      showToast("تمت إضافة العملية بنجاح");
+    };
+    $("btn-qa-parse-sms").onclick = () => {
+      const raw = $("qa-sms-text").value.trim();
+      if (!raw) return showToast("الصق نص الرسالة البنكية أولاً");
+      const added = ingestParsedSMS(raw, "", new Date().toISOString(), { affectBalance: true, notify: false });
+      closeModal("modal-quick-add");
+      renderAll();
+      showToast(added ? `تم تحليل وإضافة العملية (${fmt(added.amount)} ر.س)` : "تم تجاهل الرسالة (مكررة أو غير مالية)");
+    };
+
+    $("acc-det-cycle-curr").onclick = () => openAccountDetailModal(activeDetailBankId, activeDetailAccId, "current");
+    $("acc-det-cycle-prev").onclick = () => openAccountDetailModal(activeDetailBankId, activeDetailAccId, "previous");
+    $("btn-acc-det-edit").onclick = () => {
+      closeModal("modal-account-detail");
+      openSubAccountModal(activeDetailBankId, activeDetailAccId);
+    };
+
+    $("sub-acc-type").onchange = () => {
+      $("sub-acc-credit-wrap").classList.toggle("hidden", $("sub-acc-type").value !== "credit");
+    };
+    $("btn-sub-acc-add-card").onclick = () => {
+      const raw4 = toWesternDigits($("sub-acc-new-card-last4").value).replace(/\D/g, "").slice(0, 4);
+      if (raw4.length !== 4) return showToast("أدخل آخر 4 أرقام للبطاقة");
+      if (!tempSubAccCards.some((c) => c.last4 === raw4)) {
+        tempSubAccCards.push({ id: uid(), last4: raw4, network: $("sub-acc-new-card-net").value, name: `بطاقة *${raw4}` });
+      }
+      $("sub-acc-new-card-last4").value = "";
+      renderTempSubAccCards();
+    };
+
     $("btn-save-new-bank").onclick = () => {
       const bankName = $("new-bank-name").value.trim();
       if (!bankName) return showToast("أدخل اسم البنك");
       const accName = $("new-bank-acc-name").value.trim() || "الحساب الرئيسي";
       const last4 = toWesternDigits($("new-bank-acc-last4").value).replace(/\D/g, "").slice(0, 4);
+      const card4 = toWesternDigits($("new-bank-card-last4").value).replace(/\D/g, "").slice(0, 4);
+      const accountType = $("new-bank-acc-type").value || "checking";
       const bal = +(parseFloat(toWesternDigits($("new-bank-acc-bal").value)) || 0).toFixed(2);
       const deductUnalloc = $("new-bank-deduct-unalloc").checked;
 
@@ -2812,14 +3496,23 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
         bank = { id: uid(), name: bankName, accounts: [] };
         state.banks.push(bank);
       }
+      const newAccId = uid();
       bank.accounts.push({
-        id: uid(),
+        id: newAccId,
         name: accName,
+        accountType,
         last4,
         balance: bal,
         smsBalance: null,
-        smsBalanceAt: null
+        smsBalanceAt: null,
+        excluded: false,
+        creditLimit: 0,
+        statementDay: 7,
+        dueDay: 25,
+        paidCycles: [],
+        cards: []
       });
+      if (card4.length === 4) linkCardToAccount(card4, newAccId, "mada");
 
       if (deductUnalloc && state.unallocatedBalance > 0 && bal > 0) {
         const deducted = Math.min(state.unallocatedBalance, bal);
@@ -2839,24 +3532,44 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
       if (!bank) return;
 
       const accName = $("sub-acc-name").value.trim() || "حساب إضافي";
+      const accountType = $("sub-acc-type").value || "checking";
       const last4 = toWesternDigits($("sub-acc-last4").value).replace(/\D/g, "").slice(0, 4);
       const bal = +(parseFloat(toWesternDigits($("sub-acc-bal").value)) || 0).toFixed(2);
+      const excluded = $("sub-acc-excluded").checked;
+      const creditLimit = +(parseFloat(toWesternDigits($("sub-acc-limit").value)) || 0).toFixed(2);
+      const statementDay = Math.min(31, Math.max(1, parseInt($("sub-acc-stmt-day").value, 10) || 7));
+      const dueDay = Math.min(31, Math.max(1, parseInt($("sub-acc-due-day").value, 10) || 25));
 
+      let targetAccId = accId;
       if (accId) {
         const acc = (bank.accounts || []).find((a) => a.id === accId);
         if (acc) {
           acc.name = accName;
+          acc.accountType = accountType;
           acc.last4 = last4;
           acc.balance = bal;
+          acc.excluded = excluded;
+          acc.creditLimit = creditLimit;
+          acc.statementDay = statementDay;
+          acc.dueDay = dueDay;
+          acc.cards = [];
         }
       } else {
+        targetAccId = uid();
         bank.accounts.push({
-          id: uid(),
+          id: targetAccId,
           name: accName,
+          accountType,
           last4,
           balance: bal,
           smsBalance: null,
-          smsBalanceAt: null
+          smsBalanceAt: null,
+          excluded,
+          creditLimit,
+          statementDay,
+          dueDay,
+          paidCycles: [],
+          cards: []
         });
         if ($("sub-acc-deduct-unalloc").checked && state.unallocatedBalance > 0 && bal > 0) {
           const deducted = Math.min(state.unallocatedBalance, bal);
@@ -2864,10 +3577,12 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
         }
       }
 
+      tempSubAccCards.forEach((c) => linkCardToAccount(c.last4, targetAccId, c.network || "mada"));
+
       saveState();
       closeModal("modal-sub-account");
       renderAll();
-      showToast("تم حفظ بيانات الحساب");
+      showToast("تم حفظ بيانات الحساب والبطاقات");
     };
 
     $("btn-delete-sub-acc").onclick = () => {
@@ -3002,8 +3717,10 @@ const hasGeminiKey = Boolean(state.geminiApiKey);
     $("btn-save-classify").onclick = () => {
       const id = $("cls-tx-id").value;
       const type = $("cls-type").value;
-      const cat = type === "transfer" ? "transfer" : $("cls-category").value;
-      learnAndClassify(id, type, cat, $("cls-remember").checked);
+      const cat = type === "transfer" ? "transfer" : (type === "refund" ? "refund" : $("cls-category").value);
+      const accId = $("cls-account").value || null;
+      const linkCard = Boolean($("cls-link-card-check").checked);
+      learnAndClassify(id, type, cat, $("cls-remember").checked, accId, linkCard);
       closeModal("modal-classify");
     };
 
